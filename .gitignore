@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env.local
+.env*.local
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.vercel
+tsconfig.tsbuildinfo
