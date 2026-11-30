@@ -7,7 +7,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ["user", "provider", "verified_vet", "admin"] }).notNull().default("user"),
   subscriptionTier: text("subscription_tier", { enum: ["free", "plus", "pro"] }).notNull().default("free"),
-  countryCode: text("country_code", { enum: ["SA", "AE", "EG", "US", "UK"] }).notNull().default("SA"),
+  countryCode: text("country_code", { enum: ["YE", "SA", "AE", "EG", "US", "UK"] }).notNull().default("SA"),
   preferredLang: text("preferred_lang", { enum: ["ar", "en"] }).notNull().default("ar"),
   preferredTheme: text("preferred_theme", { enum: ["light", "dark"] }).notNull().default("light"),
   createdAt: text("created_at").notNull()
@@ -365,4 +365,24 @@ export const outcomeAssessments = pgTable("outcome_assessments", {
   summaryAr: text("summary_ar").notNull(),
   assessedByRole: text("assessed_by_role").notNull(),
   assessedAt: text("assessed_at").notNull()
+});
+
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: text("created_at").notNull()
+});
+
+export const supportRequests = pgTable("support_requests", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  topic: text("topic", { enum: ["privacy", "medical_feedback", "billing_refund", "general"] }).notNull(),
+  message: text("message").notNull(),
+  status: text("status", { enum: ["open", "reviewed"] }).notNull().default("open"),
+  createdAt: text("created_at").notNull()
 });

@@ -1,0 +1,226 @@
+{
+  "golden-retriever": {
+    "localPath": "/breeds/golden-retriever.jpg",
+    "bytes": 41946,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Golden_Retriever_Dukedestiny01_drvd.jpg",
+    "license": "Public domain",
+    "attribution": "Dukedestiny01.jpg: \"Janneke Vreugdenhil\"\nderivative work: An"
+  },
+  "german-shepherd": {
+    "localPath": "/breeds/german-shepherd.jpg",
+    "bytes": 34672,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:German_Shepherd_-_DSC_0346_(10096362833).jpg",
+    "license": "CC BY-SA 2.5",
+    "attribution": "gomagoti"
+  },
+  "saluki": {
+    "localPath": "/breeds/saluki.jpg",
+    "bytes": 35718,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Red_Smooth_Saluki.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "r."
+  },
+  "canaan-dog": {
+    "localPath": "/breeds/canaan-dog.jpg",
+    "bytes": 24479,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:CanaanDogChakede.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Canaan Dog, Hodowla Samorodok Hanaana\n\nhttp://www.ruscanaan."
+  },
+  "poodle": {
+    "localPath": "/breeds/poodle.jpg",
+    "bytes": 29885,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Full_attention_(8067543690).jpg",
+    "license": "CC BY 2.0",
+    "attribution": "Tim Wilson from Blaine, MN, USA"
+  },
+  "french-bulldog": {
+    "localPath": "/breeds/french-bulldog.jpg",
+    "bytes": 39135,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:2008-07-28_Dog_at_Frolick_Field.jpg",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Ildar Sagdejev (Specious)"
+  },
+  "siberian-husky": {
+    "localPath": "/breeds/siberian-husky.jpg",
+    "bytes": 44767,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Husky_L.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "xJaM (talk · contribs)"
+  },
+  "labrador-retriever": {
+    "localPath": "/breeds/labrador-retriever.jpg",
+    "bytes": 33960,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Labrador_on_Quantock_(2175262184).jpg",
+    "license": "CC BY-SA 2.0",
+    "attribution": "IDS.photos from Tiverton, UK"
+  },
+  "border-collie": {
+    "localPath": "/breeds/border-collie.jpg",
+    "bytes": 44216,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Border_Collie_600.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Wikimedia Contributor"
+  },
+  "belgian-malinois": {
+    "localPath": "/breeds/belgian-malinois.jpg",
+    "bytes": 53273,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Malinois_Shepherd3.JPG",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Canarian"
+  },
+  "beagle": {
+    "localPath": "/breeds/beagle.jpg",
+    "bytes": 34557,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Beagle_600.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Wikimedia Contributor"
+  },
+  "pomeranian": {
+    "localPath": "/breeds/pomeranian.jpg",
+    "bytes": 34153,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Pomeranian.JPG",
+    "license": "Public domain",
+    "attribution": "Blackoranges"
+  },
+  "shiba-inu": {
+    "localPath": "/breeds/shiba-inu.jpg",
+    "bytes": 32573,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Taka_Shiba.jpg",
+    "license": "Public domain",
+    "attribution": "Takashiba at English Wikipedia"
+  },
+  "greyhound": {
+    "localPath": "/breeds/greyhound.jpg",
+    "bytes": 39960,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:GraceTheGreyhound.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Neurodoc"
+  },
+  "dachshund": {
+    "localPath": "/breeds/dachshund.jpg",
+    "bytes": 35011,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:%EB%8B%A5%EC%8A%A4%ED%9B%88%ED%8A%B8(%EB%8B%A8%EB%AA%A8%EC%A2%85)_(Dachshund_(Short)).jpg",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Katemil94"
+  },
+  "goldendoodle-mix": {
+    "localPath": "/breeds/goldendoodle-mix.jpg",
+    "bytes": 40124,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Golden_Doodle_Standing_(HD).jpg",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Gullpavon"
+  },
+  "rottweiler": {
+    "localPath": "/breeds/rottweiler.jpg",
+    "bytes": 38813,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Rottweiler_standing_facing_left.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Dr. Manfred Herrmann Allgemeiner Deutscher Rottweiler-Klub ("
+  },
+  "doberman": {
+    "localPath": "/breeds/doberman.jpg",
+    "bytes": 26069,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Dobermann_handling.jpg",
+    "license": "Copyrighted free use",
+    "attribution": "Miroslav Cacik"
+  },
+  "australian-shepherd": {
+    "localPath": "/breeds/australian-shepherd.jpg",
+    "bytes": 42269,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Australian_Shepherd_Blue_Merle.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Martin Voss"
+  },
+  "pembroke-corgi": {
+    "localPath": "/breeds/pembroke-corgi.jpg",
+    "bytes": 28005,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Welsh_Pembroke_Corgi.jpg",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Dog breed facts"
+  },
+  "shih-tzu": {
+    "localPath": "/breeds/shih-tzu.jpg",
+    "bytes": 32016,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Shihtzu_(cropped).jpg",
+    "license": "Public domain",
+    "attribution": "Canino21"
+  },
+  "boxer": {
+    "localPath": "/breeds/boxer.jpg",
+    "bytes": 37000,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Male_fawn_Boxer_undocked.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Mood210"
+  },
+  "pug": {
+    "localPath": "/breeds/pug.jpg",
+    "bytes": 26048,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Mops_oct09_cropped2.jpg",
+    "license": "CC BY-SA 2.0",
+    "attribution": "Mops_oct09.jpg: Dagur Brynjólfsson from Hafnarfjordur, Icela"
+  },
+  "samoyed": {
+    "localPath": "/breeds/samoyed.jpg",
+    "bytes": 31549,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Samojed00.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "No machine-readable author provided. Pleple2000 assumed (bas"
+  },
+  "anatolian-shepherd": {
+    "localPath": "/breeds/anatolian-shepherd.jpg",
+    "bytes": 33011,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Kangal_front_on.jpg",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Kangalshepherddog"
+  },
+  "whippet": {
+    "localPath": "/breeds/whippet.jpg",
+    "bytes": 27243,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Whippet_2018_6.jpg",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Canarian"
+  },
+  "afghan-hound": {
+    "localPath": "/breeds/afghan-hound.jpg",
+    "bytes": 29964,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Afghan_dog_-_cropped.jpg",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Weaveravel"
+  },
+  "cavalier-spaniel": {
+    "localPath": "/breeds/cavalier-spaniel.jpg",
+    "bytes": 21707,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:CarterBIS.Tiki.13.6.09.jpg",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Andreweatock"
+  },
+  "bichon-frise": {
+    "localPath": "/breeds/bichon-frise.jpg",
+    "bytes": 11675,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Bichon_Fris%C3%A9_-_studdogbichon.jpg",
+    "license": "CC BY-SA 3.0 de",
+    "attribution": "Heike Andres"
+  },
+  "jack-russell": {
+    "localPath": "/breeds/jack-russell.jpg",
+    "bytes": 49475,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Jack_Russell_Terrier_1.jpg",
+    "license": "CC BY 3.0",
+    "attribution": "Plank"
+  },
+  "great-dane": {
+    "localPath": "/breeds/great-dane.jpg",
+    "bytes": 31475,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Dog_niemiecki_%C5%BC%C3%B3%C5%82ty_LM980.jpg",
+    "license": "CC BY-SA 2.5",
+    "attribution": "Lilly M"
+  },
+  "cocker-spaniel": {
+    "localPath": "/breeds/cocker-spaniel.jpg",
+    "bytes": 16679,
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:%22Bill%22_-_Cocker_spaniel_anglais_2.JPG",
+    "license": "CC BY 4.0",
+    "attribution": "Jean-Pol GRANDMONT"
+  }
+}

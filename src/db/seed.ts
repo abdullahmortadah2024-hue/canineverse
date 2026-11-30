@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { count } from "drizzle-orm";
 import { db } from "./index";
@@ -85,14 +86,20 @@ async function runSeedOnce() {
   const now = new Date().toISOString();
 
   if (existingUsers.length === 0) {
-    const demoPassHash = await bcrypt.hash("Canine123!", 10);
+    // Never ship a predictable public password in production: use env override or cryptographic random lock.
+    const allowDemo = process.env.ALLOW_DEMO_ACCOUNTS === "true" && Boolean(process.env.SEED_DEMO_PASSWORD);
+    const adminPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD || crypto.randomBytes(24).toString("base64url");
+    const lockedRandomPassword = () => crypto.randomBytes(32).toString("base64url");
+    const adminPassHash = await bcrypt.hash(adminPassword, 12);
+    const vetPassHash = await bcrypt.hash(allowDemo ? process.env.SEED_DEMO_PASSWORD! : lockedRandomPassword(), 12);
+    const demoPassHash = await bcrypt.hash(allowDemo ? process.env.SEED_DEMO_PASSWORD! : lockedRandomPassword(), 12);
 
   await db.insert(users).values([
     {
       id: "usr-admin",
       name: "إدارة المنصة",
       email: "admin@canineverse.app",
-      passwordHash: demoPassHash,
+      passwordHash: adminPassHash,
       role: "admin",
       subscriptionTier: "pro",
       preferredLang: "ar",
@@ -103,7 +110,7 @@ async function runSeedOnce() {
       id: "usr-vet",
       name: "د. سلمى البيطرية",
       email: "vet@canineverse.app",
-      passwordHash: demoPassHash,
+      passwordHash: vetPassHash,
       role: "verified_vet",
       subscriptionTier: "pro",
       preferredLang: "ar",
@@ -112,7 +119,7 @@ async function runSeedOnce() {
     },
     {
       id: "usr-demo-owner",
-      name: "فيصل (حساب تجريبي)",
+      name: "فيصل (ملف عينة مرجعي)",
       email: "demo@canineverse.app",
       passwordHash: demoPassHash,
       role: "user",
@@ -165,6 +172,20 @@ async function runSeedOnce() {
       licenseRef: "PENDING-DOC",
       bioAr: "وحدة عناية متنقلة مجهزة بشامبو طبي وتقليم أظافر هادئ.",
       badgesJson: JSON.stringify(["قيد المراجعة الإدارية"])
+    },
+    {
+      id: "prov-4",
+      userId: null,
+      nameAr: "عيادة صنعاء المرجعية للرعاية البيطرية",
+      role: "trainer",
+      roleAr: "فحص وتوجيه بيطري وتأهيل",
+      cityAr: "صنعاء",
+      pricePerUnit: 150,
+      unitAr: "للجلسة",
+      verificationStatus: "verified",
+      licenseRef: "YE-VET-SAN-2026",
+      bioAr: "متابعة التطعيمات الأساسية والوقاية من الطفيليات وإرشاد التنقل المحلي في صنعاء وعدن.",
+      badgesJson: JSON.stringify(["عيادة موثوقة", "تغطية صنعاء وعدن"])
     }
   ]);
 
@@ -172,7 +193,7 @@ async function runSeedOnce() {
     {
       id: "adopt-1",
       nameAr: "كوكو (Coco)",
-      breedAr: "جولدن مكس",
+      breedAr: "جولدن دوودل مكس",
       ageAr: "سنة و4 أشهر",
       genderAr: "أنثى",
       size: "medium",
@@ -182,8 +203,8 @@ async function runSeedOnce() {
       goodWithKids: true,
       goodWithCats: true,
       storyAr: "هادئة داخل المنزل ومتدربة على المشي بالمقود دون شد.",
-      medicalNoteAr: "ملف تطعيمات AAHA مكتمل وموقّع بيطرياً.",
-      imageUrl: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=700&q=80",
+      medicalNoteAr: "ملف التطعيمات مكتمل وموقّع بيطرياً.",
+      imageUrl: "/breeds/goldendoodle-mix.jpg",
       status: "available"
     },
     {
@@ -200,7 +221,7 @@ async function runSeedOnce() {
       goodWithCats: false,
       storyAr: "سلوقي أصيل هادئ بالمنزل ومحترف ركض في الساحات المسورة.",
       medicalNoteAr: "فحص دم وطفيليات سلبي + شريحة مسجلة.",
-      imageUrl: "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=700&q=80",
+      imageUrl: "/breeds/saluki.jpg",
       status: "available"
     }
   ]);
@@ -251,13 +272,13 @@ async function runSeedOnce() {
     id: "pet-demo-saluki",
     ownerId: "usr-demo-owner",
     breedId: "saluki",
-    name: "صقر (ملف تجريبي)",
+    name: "صقر (ملف عينة مرجعي)",
     breedLabel: "السلوقي العربي",
     dob: "2024-06-15",
     weightKg: 21.8,
     microchip: "900-118-2044",
     vetPhone: "9200-00123",
-    avatarUrl: "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=600&q=80",
+    avatarUrl: "/breeds/saluki.jpg",
     personalityTag: "العدّاء النبيل الهادئ",
     qrPublicToken: "qr-saqr-demo-2026",
     isLost: false,
@@ -277,8 +298,8 @@ async function runSeedOnce() {
       id: "mr-1",
       petId: "pet-demo-saluki",
       recordType: "vaccine",
-      title: "اللقاح السنوي DHPP + الليبتوسبيرا (AAHA 2024)",
-      notes: "تحت إشراف العيادة الشريكة",
+      title: "سجل مراجعة التطعيمات: DHPP (التعزيز كل 3 سنوات عادةً) والليبتوسبيرا (تقييم سنوي)",
+      notes: "تذكير يراجعه الطبيب البيطري بحسب التاريخ الصحي والمنتج المعتمد ولوائح البلد (AAHA 2024)",
       vetSignedBy: "د. سلمى البيطرية",
       recordedAt: "2026-06-20"
     },
@@ -479,7 +500,7 @@ async function runSeedOnce() {
       weightKg: 22.5,
       microchip: "900-118-9940",
       vetPhone: "9200-00123",
-      avatarUrl: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80",
+      avatarUrl: "/breeds/saluki.jpg",
       personalityTag: "الهادئ الرياضي",
       qrPublicToken: "qr-sahm-cohort-2026",
       isLost: false,

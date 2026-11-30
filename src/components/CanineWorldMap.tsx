@@ -143,18 +143,28 @@ export function CanineWorldMap({ items, lang = "ar" }: { items: MapMarkerItem[];
 
       <div className="flex flex-wrap gap-2">
         {visibleItems.map((item) => (
-          <button
+          <div
             key={item.id}
-            onClick={() => focusMarker(item)}
             className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-[11px] font-semibold flex items-center gap-1.5"
           >
-            <span
-              className={`w-2 h-2 rounded-full ${
-                item.kind === "park" ? "bg-emerald-500" : item.kind === "provider" ? "bg-amber-500" : "bg-rose-600"
-              }`}
-            />
-            <span>{item.title} ({item.city})</span>
-          </button>
+            <button onClick={() => focusMarker(item)} className="flex items-center gap-1.5">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  item.kind === "park" ? "bg-emerald-500" : item.kind === "provider" ? "bg-amber-500" : "bg-rose-600"
+                }`}
+              />
+              <span>{item.title} ({item.city})</span>
+            </button>
+            <a
+              href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=14/${item.lat}/${item.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="OpenStreetMap"
+              className="text-amber-600 font-bold hover:underline"
+            >
+              ↗
+            </a>
+          </div>
         ))}
       </div>
     </div>

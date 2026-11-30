@@ -187,11 +187,22 @@ export function IntelligenceLabSection({
   } | null>(null);
   const [transitionStage, setTransitionStage] = useState<LifeTransitionStage>("heat_summer");
   const [researchStats, setResearchStats] = useState<{
-    totalConsentingDogs: number;
-    totalConsentingExperiments: number;
-    validatedOutcomesCount: number;
-    confoundedExcludedCount: number;
-    categoryInsights: Array<{ category: string; sampleSize: number; cleanSuccessRatePct: number; avgDeltaScore: number }>;
+    minCohortSampleSize?: number;
+    aggregateBelowThreshold?: boolean;
+    exploratoryNoticeAr?: string;
+    exploratoryNoticeEn?: string;
+    totalConsentingDogs: number | null;
+    totalConsentingExperiments: number | null;
+    validatedOutcomesCount: number | null;
+    confoundedExcludedCount: number | null;
+    categoryInsights: Array<{
+      category: string;
+      sampleSize: number | null;
+      suppressedForPrivacy?: boolean;
+      minSampleRequired?: number;
+      cleanSuccessRatePct: number | null;
+      avgDeltaScore: number | null;
+    }>;
   } | null>(null);
 
   async function loadIntelligence() {
@@ -707,22 +718,43 @@ export function IntelligenceLabSection({
           {researchStats && (
             <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-2">
               <div className="flex flex-wrap justify-between items-center gap-2">
-                <strong className="text-indigo-800 dark:text-indigo-300 font-black">{bi(lang, "شبكة أبحاث Canineverse المجهولة الهوية (Research Network)", "Canineverse Anonymized Research Network")}</strong>
+                <strong className="text-indigo-800 dark:text-indigo-300 font-black">
+                  {bi(lang, "شبكة أبحاث Canineverse المجهولة الهوية (مؤشرات استكشافية)", "Canineverse Anonymized Research Network (Exploratory)")}
+                </strong>
                 <span className="text-[11px] font-bold">
-                  {bi(
-                    lang,
-                    `كلاب موافقة بحثياً: ${researchStats.totalConsentingDogs} · تجارب: ${researchStats.totalConsentingExperiments} · نتائج موثقة: ${researchStats.validatedOutcomesCount}`,
-                    `Consenting Dogs: ${researchStats.totalConsentingDogs} · Experiments: ${researchStats.totalConsentingExperiments} · Validated Outcomes: ${researchStats.validatedOutcomesCount}`
-                  )}
+                  {researchStats.aggregateBelowThreshold
+                    ? bi(
+                        lang,
+                        `مجموعات دون الحد الإحصائي الأدنى (n >= ${researchStats.minCohortSampleSize ?? 5}) — النسب محجوبة لحماية الخصوصية`,
+                        `Cohort below privacy threshold (n >= ${researchStats.minCohortSampleSize ?? 5}) — rates suppressed`
+                      )
+                    : bi(
+                        lang,
+                        `كلاب متطوعة: ${researchStats.totalConsentingDogs} · تجارب: ${researchStats.totalConsentingExperiments} · نتائج موثقة: ${researchStats.validatedOutcomesCount}`,
+                        `Consenting Dogs: ${researchStats.totalConsentingDogs} · Experiments: ${researchStats.totalConsentingExperiments} · Validated Outcomes: ${researchStats.validatedOutcomesCount}`
+                      )}
                 </span>
               </div>
+              <p className="text-[11px] text-indigo-700/80 dark:text-indigo-200/80">
+                {bi(
+                  lang,
+                  researchStats.exploratoryNoticeAr || "بيانات استكشافية تطوعية وليست دليلاً سريرياً.",
+                  researchStats.exploratoryNoticeEn || "Exploratory opt-in metrics only — NOT clinical evidence."
+                )}
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {researchStats.categoryInsights.map((ci) => (
                   <div key={ci.category} className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-700">
                     <strong className="block font-jakarta">{ci.category}</strong>
-                    <span className="text-[11px] text-emerald-600 font-bold">
-                      {bi(lang, `نجاح خالي التداخل: ${ci.cleanSuccessRatePct}%`, `Clean Success: ${ci.cleanSuccessRatePct}%`)} (Δ {ci.avgDeltaScore >= 0 ? `+${ci.avgDeltaScore}` : ci.avgDeltaScore}) · n={ci.sampleSize}
-                    </span>
+                    {ci.suppressedForPrivacy || ci.cleanSuccessRatePct === null ? (
+                      <span className="text-[11px] text-slate-500 font-semibold">
+                        {bi(lang, `محجوب (< ${ci.minSampleRequired ?? 5} عينات) لحماية الخصوصية ومنع التعميم`, `Suppressed (< ${ci.minSampleRequired ?? 5} samples) for privacy & validity`)}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-emerald-600 font-bold">
+                        {bi(lang, `مؤشر تحسن استكشافي: ${ci.cleanSuccessRatePct}%`, `Exploratory Clean Rate: ${ci.cleanSuccessRatePct}%`)} (Δ {ci.avgDeltaScore !== null && ci.avgDeltaScore >= 0 ? `+${ci.avgDeltaScore}` : ci.avgDeltaScore}) · n={ci.sampleSize}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>

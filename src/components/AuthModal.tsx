@@ -131,31 +131,25 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
           </button>
         </form>
 
-        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] space-y-1.5">
-          <strong className="block text-slate-700 dark:text-slate-200">{bi(lang, "حسابات معاينة تجريبية سريعة:", "Quick Demo Accounts:")}</strong>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => { setMode("login"); setEmail("demo@canineverse.app"); setPassword("Canine123!"); }}
-              className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-bold"
-            >
-              {bi(lang, "تعبئة حساب المالك", "Fill Owner Demo")}
-            </button>
-            <button
-              type="button"
-              onClick={() => { setMode("login"); setEmail("admin@canineverse.app"); setPassword("Canine123!"); }}
-              className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold"
-            >
-              {bi(lang, "تعبئة حساب الإدارة", "Fill Admin")}
-            </button>
-            <button
-              type="button"
-              onClick={() => { setMode("login"); setEmail("vet@canineverse.app"); setPassword("Canine123!"); }}
-              className="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300 font-bold"
-            >
-              {bi(lang, "تعبئة حساب الطبيب البيطري", "Fill Verified Vet")}
-            </button>
-          </div>
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] space-y-1 text-slate-600 dark:text-slate-300">
+          <strong className="block text-slate-800 dark:text-slate-100">
+            {bi(lang, "حسابات آمنة ومشفرة", "Encrypted Accounts & Privacy")}
+          </strong>
+          <p className="leading-relaxed">
+            {bi(
+              lang,
+              "بيانات كلبك وسجلاته محمية بجلسات مشفرة (HMAC-SHA256 HttpOnly). راجع ",
+              "Your dog's profile and records are protected with encrypted HttpOnly sessions. Review our "
+            )}
+            <a href="/privacy" className="text-amber-600 font-bold underline">
+              {bi(lang, "سياسة الخصوصية", "Privacy Policy")}
+            </a>{" "}
+            {bi(lang, "و", "and ")}{" "}
+            <a href="/terms" className="text-amber-600 font-bold underline">
+              {bi(lang, "شروط الاستخدام", "Terms of Use")}
+            </a>
+            .
+          </p>
         </div>
       </div>
     </div>

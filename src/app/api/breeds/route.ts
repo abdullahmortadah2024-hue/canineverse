@@ -4,16 +4,28 @@ import { db } from "@/db";
 import { breeds } from "@/db/schema";
 import { ensureDatabaseSeeded } from "@/db/seed";
 import { INITIAL_BREEDS, rankBreedsForUser } from "@/modules/breeds/data";
+import { getBreedAttribution } from "@/modules/breeds/attribution";
 
 export async function GET() {
   await ensureDatabaseSeeded();
   const rows = await db.select().from(breeds);
-  const parsed = rows.map((r) => ({
-    ...r,
-    sources: JSON.parse(r.sourcesJson) as string[],
-    ratings: JSON.parse(r.ratingsJson),
-    compatible: JSON.parse(r.compatibleJson)
-  }));
+  const seedById = new Map(INITIAL_BREEDS.map((b) => [b.id, b]));
+  const parsed = rows.map((r) => {
+    const seed = seedById.get(r.id);
+    const sources = seed?.sources || (JSON.parse(r.sourcesJson) as string[]);
+    const attr = getBreedAttribution(r.id, seed?.nameEn || r.nameEn, sources);
+    return {
+      ...r,
+      apiSlug: seed?.apiSlug || r.apiSlug,
+      recognitionStatus: seed?.recognitionStatus || r.recognitionStatus,
+      imageUrl: seed?.imageUrl || r.imageUrl,
+      lastReviewedAt: seed?.lastReviewedAt || r.lastReviewedAt,
+      sources,
+      ratings: JSON.parse(r.ratingsJson),
+      compatible: JSON.parse(r.compatibleJson),
+      ...attr
+    };
+  });
   return NextResponse.json({ breeds: parsed });
 }
 

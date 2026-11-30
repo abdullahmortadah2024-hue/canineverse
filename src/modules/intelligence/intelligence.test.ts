@@ -56,11 +56,27 @@ describe("Canineverse Intelligence Core — Epistemic & Causal Safeguards", () =
     ).toBe(true);
   });
 
-  it("excludes non-consenting dogs and confounded experiments from Cross-Dog priors", () => {
+  it("suppresses small samples (<5) by default and excludes non-consenting/confounded dogs when cohort threshold is met", () => {
+    const smallSamplePriors = aggregateAnonymizedCohortPriors({
+      targetPetId: "pet-target",
+      targetBreedId: "saluki",
+      targetWeightKg: 21,
+      consentingBaselines: [
+        { petId: "pet-open-1", researchConsent: true, baselineWeightKg: 22 }
+      ],
+      allPets: [{ id: "pet-open-1", breedId: "saluki", weightKg: 22 }],
+      completedExperiments: [
+        { id: "e-open", petId: "pet-open-1", category: "training_protocol", interventionAr: "تدريب" }
+      ],
+      assessments: [{ experimentId: "e-open", outcomeStatus: "improved", causalConfidence: "high_repeated_validated" }]
+    });
+    expect(smallSamplePriors).toHaveLength(0);
+
     const priors = aggregateAnonymizedCohortPriors({
       targetPetId: "pet-target",
       targetBreedId: "saluki",
       targetWeightKg: 21,
+      minSampleSize: 1,
       consentingBaselines: [
         { petId: "pet-private", researchConsent: false, baselineWeightKg: 21 },
         { petId: "pet-open-1", researchConsent: true, baselineWeightKg: 22 },

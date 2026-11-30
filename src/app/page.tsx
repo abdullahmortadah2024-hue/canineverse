@@ -26,6 +26,16 @@ export default function HomePage() {
   const [notifs, setNotifs] = useState<Array<{ id: string; category: string; titleAr: string; bodyAr: string; isRead: boolean }>>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [pushMsg, setPushMsg] = useState<string | null>(null);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+
+  function selectTab(nextTab: MainTab) {
+    setActiveTab(nextTab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", nextTab);
+      window.history.replaceState({}, "", url.toString());
+    }
+  }
 
   function applyLangDom(targetLang: "ar" | "en") {
     document.documentElement.dir = targetLang === "ar" ? "rtl" : "ltr";
@@ -63,6 +73,18 @@ export default function HomePage() {
       setCountry(savedCountry);
     }
 
+    const qTab = new URLSearchParams(window.location.search).get("tab") as MainTab | null;
+    if (qTab && ["breeds", "clinic", "training", "viral", "passport", "market", "signature"].includes(qTab)) {
+      setActiveTab(qTab);
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").then(async (reg) => {
+        const sub = await reg.pushManager?.getSubscription().catch(() => null);
+        if (sub) setPushSubscribed(true);
+      }).catch(() => {});
+    }
+
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((d) => {
@@ -90,9 +112,18 @@ export default function HomePage() {
     loadNotifications();
   }
 
+  function urlBase64ToUint8Array(base64String: string) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
   async function enableFreePush() {
     if (typeof window === "undefined" || !("Notification" in window) || !("serviceWorker" in navigator)) {
-      setPushMsg(bi(lang, "المتصفح لا يدعم إشعارات Push.", "Browser does not support Web Push."));
+      setPushMsg(bi(lang, "المتصفح لا يدعم إشعارات Web Push.", "Browser does not support Web Push."));
       return;
     }
     const perm = await Notification.requestPermission();
@@ -101,12 +132,61 @@ export default function HomePage() {
       return;
     }
     const reg = await navigator.serviceWorker.register("/sw.js");
+    await navigator.serviceWorker.ready;
+    const vapidMeta = await fetch("/api/notifications/push").then((r) => r.json()).catch(() => ({}));
+    const publicKey = (vapidMeta.publicKey || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "").trim();
+
+    if ("PushManager" in window && publicKey) {
+      try {
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(publicKey)
+          });
+        }
+        const raw = sub.toJSON();
+        const saveRes = await fetch("/api/notifications/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            endpoint: raw.endpoint,
+            keys: { p256dh: raw.keys?.p256dh, auth: raw.keys?.auth }
+          })
+        });
+        if (saveRes.ok) {
+          setPushSubscribed(true);
+          setPushMsg(bi(lang, "تم الاشتراك الفعلي في Web Push وحفظ العنوان بالخادم!", "Web Push subscribed and saved on server!"));
+          return;
+        }
+      } catch {
+        // Fall through to honest local notification preview if push service is blocked in browser
+      }
+    }
+
     const firstAlert = notifs[0];
     await reg.showNotification(firstAlert?.titleAr || "Canineverse Care Alert", {
-      body: firstAlert?.bodyAr || bi(lang, "تم تفعيل التنبيهات الفورية للتطعيمات والأدوية مجاناً.", "Free real-time vaccine, medication & lost-dog alerts enabled."),
-      tag: "canineverse-welcome"
+      body: firstAlert?.bodyAr || bi(lang, "معاينة إشعار محلي داخل المتصفح فقط.", "Local browser notification preview only."),
+      icon: "/icons/icon-192.png",
+      tag: "canineverse-local-preview"
     });
-    setPushMsg(bi(lang, "تم تفعيل إشعارات المتصفح المجانية!", "Free browser Push notifications active!"));
+    setPushMsg(bi(lang, "تم عرض معاينة محلية للإشعار (الخادم أو المتصفح لم يكملا اشتراك Push).", "Local notification preview shown (browser push channel unavailable here)."));
+  }
+
+  async function disablePush() {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+      const sub = await reg?.pushManager?.getSubscription().catch(() => null);
+      const endpoint = sub?.endpoint;
+      if (sub) await sub.unsubscribe().catch(() => {});
+      await fetch("/api/notifications/push", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint })
+      }).catch(() => {});
+    }
+    setPushSubscribed(false);
+    setPushMsg(bi(lang, "تم إلغاء اشتراك الإشعارات وحذفه من الخادم.", "Push subscription removed."));
   }
 
   function toggleDark() {
@@ -198,10 +278,16 @@ export default function HomePage() {
                         <button onClick={markAllNotifsRead} className="text-[10px] text-amber-600 font-bold">{bi(lang, "تحديد كمقروء", "Mark all read")}</button>
                       </div>
                       <button
-                        onClick={enableFreePush}
-                        className="w-full py-1.5 px-2.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold text-center hover:bg-amber-500/25"
+                        onClick={pushSubscribed ? disablePush : enableFreePush}
+                        className={`w-full py-1.5 px-2.5 rounded-xl text-[10px] font-bold text-center ${
+                          pushSubscribed
+                            ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25"
+                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25"
+                        }`}
                       >
-                        {bi(lang, "تفعيل إشعارات المتصفح المجانية (Web Push)", "Enable Free Browser Push Alerts")}
+                        {pushSubscribed
+                          ? bi(lang, "إلغاء اشتراك إشعارات Web Push", "Unsubscribe Web Push Alerts")
+                          : bi(lang, "تفعيل اشتراك Web Push عبر الخادم (أو معاينة محلية)", "Subscribe Web Push Alerts")}
                       </button>
                       {pushMsg && <p className="text-[10px] text-emerald-600 font-bold">{pushMsg}</p>}
                       <div className="space-y-1.5 max-h-60 overflow-y-auto">
@@ -246,7 +332,7 @@ export default function HomePage() {
                 return (
                   <button
                     key={item.id}
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => selectTab(item.id)}
                     className={`whitespace-nowrap px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all ${
                       activeTab === item.id ? "bg-amber-500 text-white" : "text-slate-600 dark:text-slate-300 hover:text-amber-600"
                     }`}
@@ -278,29 +364,21 @@ export default function HomePage() {
           </div>
           <div className="flex flex-wrap gap-2 text-xs font-bold shrink-0">
             <button
-              onClick={async () => {
-                if (!user) {
-                  const res = await fetch("/api/auth/login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email: "demo@canineverse.app", password: "Canine123!" })
-                  });
-                  const j = await res.json().catch(() => ({}));
-                  if (res.ok && j.user) {
-                    setUser(j.user);
-                    loadNotifications();
-                  }
+              onClick={() => {
+                if (user) {
+                  selectTab("passport");
+                } else {
+                  setAuthOpen(true);
                 }
-                setActiveTab("passport");
               }}
               className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white"
             >
               {user
                 ? bi(lang, "افتح مختبر التوأم الرقمي ←", "Open Digital Twin Lab →")
-                : bi(lang, "جرّب مختبر التوأم الرقمي الآن (صقر) ←", "Try Digital Twin Lab (Demo) →")}
+                : bi(lang, "سجّل دخولك لفتح التوأم الرقمي ←", "Sign In to Open Digital Twin Lab →")}
             </button>
             <button
-              onClick={() => setActiveTab("clinic")}
+              onClick={() => selectTab("clinic")}
               className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15"
             >
               {bi(lang, "فاحص الطوارئ والسمّية (مجاني 100%)", "Emergency & Toxicity Checker (100% Free)")}
@@ -312,7 +390,7 @@ export default function HomePage() {
           {navItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => selectTab(item.id)}
               className={`px-3 py-1.5 rounded-lg shrink-0 ${activeTab === item.id ? "bg-amber-500 text-white" : "bg-white dark:bg-slate-900"}`}
             >
               {item.label}
@@ -322,7 +400,7 @@ export default function HomePage() {
 
         {activeTab === "breeds" && <BreedsHub lang={lang} />}
         {activeTab === "clinic" && <ClinicHub lang={lang} user={user} />}
-        {activeTab === "training" && <TrainingAndChallengesHub user={user} lang={lang} onOpenLab={() => setActiveTab("passport")} />}
+        {activeTab === "training" && <TrainingAndChallengesHub user={user} lang={lang} onOpenLab={() => selectTab("passport")} />}
         {activeTab === "viral" && <ViralStudioHub user={user} lang={lang} />}
         {activeTab === "passport" && (
           <AiAndPassportHub
@@ -338,6 +416,27 @@ export default function HomePage() {
         {activeTab === "market" && <MarketplaceAndCommunityHub user={user} lang={lang} country={country} onOpenAuth={() => setAuthOpen(true)} />}
         {activeTab === "signature" && <CanineverseSignatureHub user={user} lang={lang} onOpenAuth={() => setAuthOpen(true)} />}
       </main>
+
+      <footer className="mt-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <strong className="font-black text-slate-800 dark:text-slate-100">Canineverse</strong>
+            <p className="text-[11px] text-slate-500 max-w-xl">
+              {bi(
+                lang,
+                "منصة إرشادية لصحة وتدريب وسلالات الكلاب — المعلومات الطبية والسمّية وتقديرات السفر إرشادية ولا تغني عن استشارة الطبيب البيطري المرخص.",
+                "Educational canine wellness, breed registry, and care platform — clinical calculators and travel summaries do not replace licensed veterinary judgment."
+              )}
+            </p>
+          </div>
+          <nav className="flex flex-wrap gap-4 font-bold text-slate-600 dark:text-slate-300">
+            <Link href="/privacy" className="hover:text-amber-600">{bi(lang, "سياسة الخصوصية", "Privacy Policy")}</Link>
+            <Link href="/terms" className="hover:text-amber-600">{bi(lang, "شروط الاستخدام", "Terms of Use")}</Link>
+            <Link href="/refund-policy" className="hover:text-amber-600">{bi(lang, "سياسة الاسترداد", "Refund Policy")}</Link>
+            <Link href="/contact" className="hover:text-amber-600">{bi(lang, "تواصل معنا", "Contact")}</Link>
+          </nav>
+        </div>
+      </footer>
 
       <AuthModal
         open={authOpen}

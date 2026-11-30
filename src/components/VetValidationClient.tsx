@@ -39,8 +39,8 @@ export function VetValidationClient({
         j.error ||
           bi(
             lang,
-            "يتطلب الاعتماد تسجيل الدخول بحساب طبيب بيطري موثق (vet@canineverse.app).",
-            "Signing requires a Verified Veterinarian session (vet@canineverse.app)."
+            "يتطلب الاعتماد تسجيل الدخول بحساب طبيب بيطري موثق.",
+            "Signing requires an authorized Verified Veterinarian session."
           )
       );
       return;

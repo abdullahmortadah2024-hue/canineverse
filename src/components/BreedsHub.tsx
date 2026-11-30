@@ -12,6 +12,7 @@ interface BreedRow {
   groupCode: string;
   groupAr: string;
   recognitionStatus: "official_akc_fci" | "regional_heritage" | "hybrid_designer";
+  isMiddleEastHeritage?: boolean;
   size: "small" | "medium" | "large";
   originAr: string;
   originEn: string;
@@ -26,6 +27,10 @@ interface BreedRow {
   careTipAr: string;
   healthTestsAr: string;
   sources: string[];
+  officialLinks?: Array<{ label: string; url: string }>;
+  imageSourceUrl?: string;
+  imageLicense?: string;
+  imageAttribution?: string;
   lastReviewedAt: string;
   ratings: { energy: number; train: number; family: number; guard: number; shedding: number; apartment: number; heatTolerance: number };
   compatible: { kids: boolean; dogs: boolean; cats: boolean; firstTime: boolean };
@@ -54,30 +59,8 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
   useEffect(() => {
     fetch("/api/breeds")
       .then((r) => r.json())
-      .then(async (d) => {
-        const list: BreedRow[] = d.breeds || [];
-        setBreeds(list);
-        const patched = await Promise.all(
-          list.map(async (b) => {
-            if (!b.apiSlug || b.apiSlug === "mix") return b;
-            try {
-              const controller = new AbortController();
-              const t = setTimeout(() => controller.abort(), 3000);
-              const imgRes = await fetch(`https://dog.ceo/api/breed/${b.apiSlug}/images/random`, { signal: controller.signal });
-              clearTimeout(t);
-              if (imgRes.ok) {
-                const imgJson = await imgRes.json();
-                if (imgJson?.status === "success" && typeof imgJson.message === "string") {
-                  return { ...b, imageUrl: imgJson.message };
-                }
-              }
-            } catch {
-              // Offline fallback
-            }
-            return b;
-          })
-        );
-        setBreeds(patched);
+      .then((d) => {
+        setBreeds(d.breeds || []);
       });
   }, []);
 
@@ -95,16 +78,18 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
     const q = query.trim().toLowerCase();
     const matchQ =
       !q || b.nameAr.toLowerCase().includes(q) || b.nameEn.toLowerCase().includes(q) || b.healthTestsAr.toLowerCase().includes(q);
-    const matchRec = recognitionFilter === "all" || b.recognitionStatus === recognitionFilter;
+    const matchRec =
+      recognitionFilter === "all" ||
+      (recognitionFilter === "middle_east_heritage" ? Boolean(b.isMiddleEastHeritage) : b.recognitionStatus === recognitionFilter);
     return matchQ && matchRec;
   });
 
   const breedA = breeds.find((b) => b.id === compA) || breeds[0];
   const breedB = breeds.find((b) => b.id === compB) || breeds[1] || breeds[0];
 
-  function recognitionBadge(status: BreedRow["recognitionStatus"]) {
-    if (status === "regional_heritage") return bi(lang, "سلالة إقليمية تراثية", "Regional Heritage");
-    if (status === "hybrid_designer") return bi(lang, "هجين / مكس", "Hybrid / Designer");
+  function recognitionBadge(b: BreedRow) {
+    if (b.recognitionStatus === "hybrid_designer") return bi(lang, "هجين / غير مدرج رسمياً", "Hybrid / Crossbreed");
+    if (b.isMiddleEastHeritage) return bi(lang, "معترف بها (FCI/AKC) · تراث إقليمي", "Official FCI/AKC · Regional Heritage");
     return bi(lang, "معترف بها رسمياً (AKC/FCI)", "Official AKC / FCI");
   }
 
@@ -160,7 +145,8 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
             >
               <option value="all">{bi(lang, "كل التصنيفات", "All Classifications")}</option>
               <option value="official_akc_fci">{bi(lang, "معترف بها رسمياً (AKC/FCI)", "Official AKC/FCI")}</option>
-              <option value="regional_heritage">{bi(lang, "سلالات إقليمية تراثية", "Regional Heritage")}</option>
+              <option value="middle_east_heritage">{bi(lang, "سلالات عربية وإقليمية (معترف بها دولياً)", "Middle East Heritage (Official FCI/AKC)")}</option>
+              <option value="hybrid_designer">{bi(lang, "هجين / مكس", "Hybrid / Crossbreed")}</option>
             </select>
           </div>
 
@@ -175,7 +161,7 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
                   <img src={b.imageUrl} alt={bi(lang, b.nameAr, b.nameEn)} className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                   <span className="absolute top-3 end-3 px-2 py-0.5 rounded-md bg-white/95 text-slate-900 text-[10px] font-bold">
-                    {recognitionBadge(b.recognitionStatus)}
+                    {recognitionBadge(b)}
                   </span>
                   <div className="absolute bottom-3 start-3 text-white">
                     <h3 className="text-sm font-black">{bi(lang, b.nameAr, b.nameEn)}</h3>
@@ -265,7 +251,7 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-black">{bi(lang, `${selected.nameAr} (${selected.nameEn})`, selected.nameEn)}</h3>
-                <p className="text-xs text-amber-600 font-bold">{recognitionBadge(selected.recognitionStatus)} · {bi(lang, selected.originAr, selected.originEn)}</p>
+                <p className="text-xs text-amber-600 font-bold">{recognitionBadge(selected)} · {bi(lang, selected.originAr, selected.originEn)}</p>
               </div>
               <button onClick={() => setSelected(null)} className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800"><X className="w-4 h-4" /></button>
             </div>
@@ -276,9 +262,35 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
                 <span>{selected.healthTestsAr}</span>
               </div>
             )}
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-[11px] flex items-center gap-2 text-slate-500">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>{bi(lang, "المصادر المرجعية:", "Sources:")} {selected.sources.join(" · ")} · {bi(lang, "آخر مراجعة:", "Reviewed:")} {selected.lastReviewedAt}</span>
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 text-[11px] space-y-2 text-slate-600 dark:text-slate-300">
+              <div className="flex items-center gap-2 font-bold">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{bi(lang, "المصادر المرجعية الرسمية وآخر مراجعة:", "Official Registry Sources & Last Review:")} {selected.lastReviewedAt}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(selected.officialLinks || []).map((lnk) => (
+                  <a
+                    key={lnk.url + lnk.label}
+                    href={lnk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-amber-600 font-bold underline"
+                  >
+                    {lnk.label} ↗
+                  </a>
+                ))}
+              </div>
+              <div className="text-[10px] text-slate-500">
+                {bi(lang, "مصدر الصورة والترخيص:", "Photo Source & License:")}{" "}
+                <a
+                  href={selected.imageSourceUrl || "https://commons.wikimedia.org"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-semibold text-sky-600"
+                >
+                  {selected.imageLicense || "Wikimedia Commons"} ({selected.imageAttribution || "Contributor"}) ↗
+                </a>
+              </div>
             </div>
           </div>
         </div>

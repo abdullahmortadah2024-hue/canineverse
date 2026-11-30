@@ -3,15 +3,18 @@ import { z } from "zod";
 export const CLINICAL_SOURCES = {
   merck: {
     title: "Merck Veterinary Manual — Chocolate Toxicosis",
-    lastReviewedAt: "2026-11-26"
+    url: "https://www.merckvetmanual.com/toxicology/food-hazards/chocolate-toxicosis-in-animals",
+    lastReviewedAt: "2026-11-30"
   },
   aaha: {
-    title: "AAHA 2024 Canine Vaccination Guidelines",
-    lastReviewedAt: "2026-11-26"
+    title: "AAHA Canine Vaccination Guidelines (Core vs. Noncore/Annual Boosters)",
+    url: "https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/recommendations-for-core-and-noncore-vaccines/",
+    lastReviewedAt: "2026-11-30"
   },
   wsava: {
     title: "WSAVA Global Nutrition Guidelines (RER/MER)",
-    lastReviewedAt: "2026-11-26"
+    url: "https://wsava.org/global-guidelines/global-nutrition-guidelines/",
+    lastReviewedAt: "2026-11-30"
   }
 } as const;
 
@@ -188,6 +191,8 @@ export interface VaccineMilestone {
 export function generateAaha2024Schedule(dobIso: string, lifestyle: "standard" | "high_exposure"): {
   milestones: VaccineMilestone[];
   source: string;
+  sourceUrl: string;
+  lastReviewedAt: string;
   disclaimerAr: string;
   disclaimerEn: string;
 } {
@@ -202,19 +207,19 @@ export function generateAaha2024Schedule(dobIso: string, lifestyle: "standard" |
       weeks: 6,
       dueDateIso: addWeeks(6),
       core: true,
-      titleAr: "الجرعة 1 من اللقاح الأساسي DHPP (6–8 أسابيع)",
+      titleAr: "الجرعة 1 من اللقاح المركب الأساسي DHPP (6–8 أسابيع)",
       titleEn: "Core DHPP Dose 1 (6–8 Weeks)",
-      detailsAr: "تكرر كل 2–4 أسابيع حتى عمر 16 أسبوعاً أو أكثر لضمان زوال تداخل الأجسام المضادة للأم.",
+      detailsAr: "تكرر كل 2–4 أسابيع حتى عمر 16 أسبوعاً أو أكثر لتجاوز تداخل أجسام الأم المناعية.",
       detailsEn: "Repeat every 2–4 weeks until 16+ weeks of age to overcome maternal antibody interference."
     },
     {
       weeks: 10,
       dueDateIso: addWeeks(10),
       core: true,
-      titleAr: "الجرعة 2 من DHPP + الجرعة 1 لليبتوسبيرا (Core في AAHA 2024)",
-      titleEn: "DHPP Dose 2 + Leptospirosis Dose 1 (AAHA 2024 Core)",
-      detailsAr: "أُدرج لقاح الليبتوسبيرا رباعي السلالات كلقاح أساسي في إرشادات AAHA 2024 بجرعتين بينهما 2–4 أسابيع.",
-      detailsEn: "4-serovar Leptospirosis is classified as Core in AAHA 2024 guidelines (2 doses spaced 2–4 weeks)."
+      titleAr: "الجرعة 2 من DHPP + الجرعة 1 لليبتوسبيرا (بروتوكول منفصل)",
+      titleEn: "DHPP Dose 2 + Leptospirosis Dose 1 (Separate Boosters)",
+      detailsAr: "توصي AAHA بالليبتوسبيرا بجرعتين أوليتين (بينهما 2–4 أسابيع) ثم تعزيز سنوي لاحقاً، بخلاف DHPP الذي يُعزز عادةً كل 3 سنوات بعد السلسلة الأولية.",
+      detailsEn: "Per AAHA guidelines, Leptospirosis starts with 2 initial doses (2–4 weeks apart) and later boosts annually, whereas adult DHPP boosts are typically every 3 years."
     },
     {
       weeks: 14,
@@ -222,17 +227,17 @@ export function generateAaha2024Schedule(dobIso: string, lifestyle: "standard" |
       core: true,
       titleAr: "الجرعة 3 من DHPP + الجرعة 2 لليبتوسبيرا + داء الكلب (Rabies)",
       titleEn: "DHPP Dose 3 + Leptospirosis Dose 2 + Rabies",
-      detailsAr: "داء الكلب عند 12–16 أسبوعاً حسب القانون المحلي في بلدك؛ في مناطق انتشار البارفو المرتفع قد يُوصى بجرعة عند 18–20 أسبوعاً.",
-      detailsEn: "Rabies at 12–16 weeks per local regulations; 18–20 week booster considered in high-parvo areas."
+      detailsAr: "توقيت داء الكلب والالتزام بالتجديد (سنوي أو كل 3 سنوات) يخضعان للوائح البلد الصادرة والمنتج البيطري المعتمد.",
+      detailsEn: "Rabies timing and renewal interval (1- or 3-year) depend strictly on local regulations and approved vaccine product labeling."
     },
     {
-      weeks: 39,
-      dueDateIso: addWeeks(39),
+      weeks: 52,
+      dueDateIso: addWeeks(52),
       core: true,
-      titleAr: "الجرعة التنشيطية الداعمة (6–12 شهراً)",
-      titleEn: "Booster Reinforcement (6–12 Months)",
-      detailsAr: "جرعة تعزيزية رئيسية بعد سلسلة الجراء قبل الانتقال إلى جدول التنشيط كل 1–3 سنوات.",
-      detailsEn: "Primary adolescent booster before transitioning to the 1–3 year adult booster schedule."
+      titleAr: "المراجعة الداعمة (6–12 شهراً) ثم التفريق بين جدول 3 سنوات (DHPP) والسنوي (Lepto)",
+      titleEn: "Primary 6–12 Month Booster, Then Vet Split Schedule",
+      detailsAr: "تذكير يراجعه الطبيب البيطري: بعد التعزيز الأول، يكون DHPP الأساسي عادةً كل 3 سنوات بينما الليبتوسبيرا سنوي حسب التعرض وتوجيه الطبيب.",
+      detailsEn: "Vet-reviewed reminder: following the primary booster, core DHPP is typically boosted every 3 years while Leptospirosis boosters remain annual."
     }
   ];
 
@@ -241,17 +246,21 @@ export function generateAaha2024Schedule(dobIso: string, lifestyle: "standard" |
       weeks: 12,
       dueDateIso: addWeeks(12),
       core: false,
-      titleAr: "لقاحات نمط الحياة: السعال الديكي (Bordetella) وإنفلونزا الكلاب",
-      titleEn: "Lifestyle: Bordetella & Canine Influenza",
-      detailsAr: "للكلاب المخالطة في الحدائق أو الفندقة أو مراكز الحلاقة.",
-      detailsEn: "Recommended for dogs visiting parks, boarding facilities, or groomers."
+      titleAr: "لقاحات التعرض غير الأساسية: السعال الديكي (Bordetella) وإنفلونزا الكلاب",
+      titleEn: "Exposure-Based Noncore: Bordetella & Canine Influenza",
+      detailsAr: "تُقيَّم حسب مخالطة الحدائق والفندقة ونصيحة الطبيب البيطري.",
+      detailsEn: "Evaluated by your veterinarian based on boarding, grooming, or dog-park exposure."
     });
   }
 
   return {
     milestones,
     source: CLINICAL_SOURCES.aaha.title,
-    disclaimerAr: "تخضع المواعيد النهائية للوائح البلد ونوع اللقاح وتاريخ الجرعات السابقة، وتُعتمد من الطبيب البيطري.",
-    disclaimerEn: "Final schedules depend on local regulations, vaccine brand, and prior doses, verified by a veterinarian."
+    sourceUrl: CLINICAL_SOURCES.aaha.url,
+    lastReviewedAt: CLINICAL_SOURCES.aaha.lastReviewedAt,
+    disclaimerAr:
+      "تذكير إرشادي فقط يراجعه الطبيب البيطري بحسب التاريخ الصحي ونوع اللقاح والبلد (لا يمثل وصفة موحدة لكل كلب). لاحظ أن تعزيز DHPP الأساسي عادةً كل 3 سنوات بينما الليبتوسبيرا سنوي.",
+    disclaimerEn:
+      "Veterinarian-reviewed reminder only, tailored to health history, vaccine brand, and country law. Note AAHA distinguishes core DHPP (typically 3-year adult boosters) from Leptospirosis (annual boosters)."
   };
 }

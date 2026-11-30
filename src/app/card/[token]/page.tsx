@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { and, desc, eq } from "drizzle-orm";
@@ -10,6 +11,10 @@ import { bi, COUNTRY_PROFILES, localizeKnownDogField, type AppLang } from "@/mod
 import { VetValidationClient } from "@/components/VetValidationClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false }
+};
 
 export default async function PublicPetCardPage({ params }: { params: Promise<{ token: string }> }) {
   await ensureDatabaseSeeded();
@@ -159,7 +164,7 @@ export default async function PublicPetCardPage({ params }: { params: Promise<{ 
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20">Microchip Ready</span>
               </div>
               <p className="text-[11px] text-slate-300 leading-relaxed">
-                {bi(lang, `متطلب السفر والتنقل الإقليمي: ${COUNTRY_PROFILES.SA.rabiesRuleAr}`, `Regional Travel Compliance: ${COUNTRY_PROFILES.SA.rabiesRuleEn}`)}
+                {bi(lang, `إرشاد السفر المرجعي (راجع جهة السفر والطبيب): ${COUNTRY_PROFILES.SA.rabiesRuleAr}`, `Travel Reference (Verify with Airline & Vet): ${COUNTRY_PROFILES.SA.rabiesRuleEn}`)}
               </p>
               <div className="flex items-center gap-1.5 text-[11px] text-amber-200 pt-1">
                 <PhoneCall className="w-3.5 h-3.5" />

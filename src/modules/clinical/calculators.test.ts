@@ -50,9 +50,11 @@ describe("Clinical Calculators (Merck / WSAVA / AAHA 2024)", () => {
     expect(giant.estimatedKg).toBeGreaterThan(30);
   });
 
-  it("includes Leptospirosis as Core in AAHA 2024 schedule and Non-core for high exposure", () => {
+  it("distinguishes DHPP (3-year adult booster) from Leptospirosis (annual) with AAHA source URL", () => {
     const sched = generateAaha2024Schedule("2026-09-01", "high_exposure");
-    expect(sched.milestones.some((m) => m.titleAr.includes("AAHA 2024") && m.core)).toBe(true);
+    expect(sched.sourceUrl).toContain("aaha.org");
+    expect(sched.milestones.some((m) => m.titleAr.includes("DHPP") && m.core)).toBe(true);
     expect(sched.milestones.some((m) => !m.core)).toBe(true);
+    expect(sched.disclaimerEn).toContain("3-year");
   });
 });

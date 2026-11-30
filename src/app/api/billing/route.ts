@@ -107,7 +107,7 @@ export async function GET() {
 
 const SubscribeSchema = z.object({
   planId: z.enum(["free", "plus", "pro"]),
-  countryCode: z.enum(["SA", "AE", "EG", "US", "UK"]).optional()
+  countryCode: z.enum(["YE", "SA", "AE", "EG", "US", "UK"]).optional()
 });
 
 export async function POST(req: Request) {

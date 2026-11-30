@@ -30,8 +30,8 @@ export async function GET() {
         id: `ntf-${crypto.randomUUID().slice(0, 8)}`,
         userId: session.userId,
         category: "vaccine" as const,
-        titleAr: `تذكير جدول AAHA 2024 — ${petName}`,
-        bodyAr: "تحقق من استحقاق الجرعة التنشيطية السنوية وموعد فحص الطبيب البيطري.",
+        titleAr: `تذكير مراجعة التطعيمات — ${petName}`,
+        bodyAr: "تذكير يراجعه طبيب بيطري: تعزيز DHPP الأساسي عادةً كل 3 سنوات بعد السلسلة الأولية، بينما الليبتوسبيرا سنوي حسب التعرض ونوع اللقاح.",
         isRead: false,
         createdAt: now
       },

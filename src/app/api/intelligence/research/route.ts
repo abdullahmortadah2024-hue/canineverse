@@ -12,11 +12,13 @@ import { getSession } from "@/modules/auth/session";
 import { verifyPetWriteAccess } from "@/modules/auth/petAccess";
 import { recordEvidenceNode } from "@/modules/intelligence/evidenceGraph";
 import { evaluateDogFoodTolerance } from "@/modules/intelligence/researchAndFood";
+import { MIN_COHORT_SAMPLE_SIZE } from "@/modules/intelligence/individualLearning";
 
 /**
  * GET /api/intelligence/research
  * Returns strictly anonymized, aggregate Canineverse Research Network telemetry
- * ONLY from owners who explicitly opted in (researchConsent === true).
+ * ONLY from owners who explicitly opted in (researchConsent === true),
+ * enforcing k-anonymity suppression under MIN_COHORT_SAMPLE_SIZE.
  */
 export async function GET() {
   const [baselines, experiments, assessments] = await Promise.all([
@@ -46,19 +48,32 @@ export async function GET() {
     categoryCounts.set(exp.category, item);
   }
 
-  const insights = Array.from(categoryCounts.entries()).map(([category, st]) => ({
-    category,
-    sampleSize: st.total,
-    cleanSuccessRatePct: st.total > 0 ? Math.round((st.improved / st.total) * 100) : 0,
-    avgDeltaScore: st.total > 0 ? Math.round((st.avgDeltaSum / st.total) * 10) / 10 : 0
-  }));
+  const insights = Array.from(categoryCounts.entries()).map(([category, st]) => {
+    const suppressedForPrivacy = st.total < MIN_COHORT_SAMPLE_SIZE;
+    return {
+      category,
+      sampleSize: suppressedForPrivacy ? null : st.total,
+      suppressedForPrivacy,
+      minSampleRequired: MIN_COHORT_SAMPLE_SIZE,
+      cleanSuccessRatePct: suppressedForPrivacy || st.total === 0 ? null : Math.round((st.improved / st.total) * 100),
+      avgDeltaScore: suppressedForPrivacy || st.total === 0 ? null : Math.round((st.avgDeltaSum / st.total) * 10) / 10
+    };
+  });
+
+  const aggregateBelowThreshold = consentingPetIds.size < MIN_COHORT_SAMPLE_SIZE;
 
   return NextResponse.json({
     privacyGuarantee: "anonymized_opt_in_only",
-    totalConsentingDogs: consentingPetIds.size,
-    totalConsentingExperiments: consentingExperiments.length,
-    validatedOutcomesCount: validatedAssessments.length,
-    confoundedExcludedCount: confoundedAssessments.length,
+    minCohortSampleSize: MIN_COHORT_SAMPLE_SIZE,
+    aggregateBelowThreshold,
+    exploratoryNoticeAr:
+      "بيانات استكشافية تطوعية وليست دليلاً سريرياً. تُحجب نسب الفئات الصغيرة (أقل من 5 تجارب) لحماية الخصوصية ومنع التعميم الإحصائي.",
+    exploratoryNoticeEn:
+      "Exploratory opt-in metrics only — NOT clinical evidence. Small cohorts (< 5 samples) are suppressed to protect anonymity and prevent statistical overgeneralization.",
+    totalConsentingDogs: aggregateBelowThreshold ? null : consentingPetIds.size,
+    totalConsentingExperiments: aggregateBelowThreshold ? null : consentingExperiments.length,
+    validatedOutcomesCount: aggregateBelowThreshold ? null : validatedAssessments.length,
+    confoundedExcludedCount: aggregateBelowThreshold ? null : confoundedAssessments.length,
     categoryInsights: insights
   });
 }

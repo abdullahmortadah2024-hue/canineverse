@@ -71,10 +71,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "تمشيط 3 مرات أسبوعياً وتجفيف الأذنين بعد السباحة.",
     healthTestsAr: "فحص الورك والكوع (OFA)، فحص العين (PRA)، القلب",
     sources: ["AKC Breed Standard", "FCI Standard #111"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 8, train: 10, family: 10, guard: 3, shedding: 8, grooming: 6, apartment: 6, heatTolerance: 5 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/golden-retriever.jpg"
   },
   {
     id: "german-shepherd",
@@ -102,10 +102,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "التنشئة الاجتماعية المبكرة ومهام ذهنية يومية ضرورية لمنع فرط الحراسة.",
     healthTestsAr: "فحص الورك والكوع، الاعتلال النخاعي التنكسي (DM)",
     sources: ["AKC Breed Standard", "FCI Standard #166"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 9, train: 10, family: 8, guard: 10, shedding: 9, grooming: 7, apartment: 5, heatTolerance: 5 },
     compatible: { kids: true, dogs: false, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/german-shepherd.jpg"
   },
   {
     id: "saluki",
@@ -114,7 +114,7 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     nameEn: "Arabian Saluki",
     groupCode: "hound",
     groupAr: "كلاب الصيد البصري (Hound)",
-    recognitionStatus: "regional_heritage",
+    recognitionStatus: "official_akc_fci",
     size: "large",
     category: "hunting",
     originAr: "الجزيرة العربية",
@@ -132,20 +132,20 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     historyAr: "رافق قبائل الجزيرة العربية وبلاد الشام في الصيد عبر آلاف السنين.",
     careTipAr: "أبقِه في ساحات مسوّرة عند فك المقود بسبب غريزة المطاردة البصرية.",
     healthTestsAr: "عضلة القلب، وحساسية التخدير لدى كلاب الصيد البصري",
-    sources: ["FCI Standard #269", "Arabian Saluki Center Registry"],
-    lastReviewedAt: "2026-11-26",
+    sources: ["FCI Standard #269", "AKC Breed Standard (Saluki)"],
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 8, train: 6, family: 8, guard: 4, shedding: 3, grooming: 2, apartment: 7, heatTolerance: 10 },
     compatible: { kids: true, dogs: true, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/saluki.jpg"
   },
   {
     id: "canaan-dog",
-    apiSlug: "dhole",
+    apiSlug: "canaan",
     nameAr: "الكلب الكنعاني",
     nameEn: "Canaan Dog",
     groupCode: "herding",
     groupAr: "كلاب الرعي والتتبع",
-    recognitionStatus: "regional_heritage",
+    recognitionStatus: "official_akc_fci",
     size: "medium",
     category: "guard",
     originAr: "بلاد الشام والشرق الأوسط",
@@ -164,10 +164,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "التنشئة المبكرة تساعده على التمييز بين الضيوف والخطر.",
     healthTestsAr: "فحص الورك والغدة الدرقية والعيون",
     sources: ["FCI Standard #273", "AKC Breed Standard"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 7, train: 8, family: 8, guard: 9, shedding: 5, grooming: 3, apartment: 6, heatTolerance: 10 },
     compatible: { kids: true, dogs: false, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1561037404-61cd46aa615b?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/canaan-dog.jpg"
   },
   {
     id: "poodle",
@@ -195,10 +195,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "قص الشعر كل 6 أسابيع وتقديم ألغاز ذهنية يومية.",
     healthTestsAr: "فحص التواء المعدة، الغدد الدهنية، الورك، والعيون",
     sources: ["AKC Breed Standard", "FCI Standard #172"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 7, train: 10, family: 9, guard: 5, shedding: 1, grooming: 10, apartment: 9, heatTolerance: 6 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/poodle.jpg"
   },
   {
     id: "french-bulldog",
@@ -226,10 +226,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "ممنوع المشي في الحر، وتُنظف ثنايا الوجه يومياً.",
     healthTestsAr: "تقييم التنفس (BOAS)، العمود الفقري، والجلد",
     sources: ["AKC Breed Standard", "FCI Standard #101"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 4, train: 6, family: 9, guard: 3, shedding: 4, grooming: 3, apartment: 10, heatTolerance: 2 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/french-bulldog.jpg"
   },
   {
     id: "siberian-husky",
@@ -257,10 +257,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "لا يُحلق فراءه على الصفر لأنه يحميه من الشمس وتقلبات الحرارة.",
     healthTestsAr: "فحص العيون (إعتام العدسة وPRA)، والورك",
     sources: ["AKC Breed Standard", "FCI Standard #270"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 10, train: 5, family: 9, guard: 2, shedding: 10, grooming: 8, apartment: 4, heatTolerance: 2 },
     compatible: { kids: true, dogs: true, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1605568427561-40dd23c2acea?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/siberian-husky.jpg"
   },
   {
     id: "labrador-retriever",
@@ -288,10 +288,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "وزن الوجبات يومياً والوقاية من السمنة لحماية المفاصل.",
     healthTestsAr: "فحص الورك والكوع، وEIC",
     sources: ["AKC Breed Standard", "FCI Standard #122"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 8, train: 9, family: 10, guard: 3, shedding: 7, grooming: 3, apartment: 6, heatTolerance: 6 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/labrador-retriever.jpg"
   },
   {
     id: "border-collie",
@@ -319,10 +319,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "يحتاج مهاماً ذهنية ورياضة يومية مكثفة لتفادي السلوك التدميري.",
     healthTestsAr: "عين الكولي (CEA)، جين حساسية الأدوية MDR1، الصرع",
     sources: ["AKC Breed Standard", "FCI Standard #297"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 10, train: 10, family: 8, guard: 5, shedding: 7, grooming: 5, apartment: 3, heatTolerance: 6 },
     compatible: { kids: true, dogs: true, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1503256207526-0d5d80fa2f47?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/border-collie.jpg"
   },
   {
     id: "belgian-malinois",
@@ -350,10 +350,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "يحتاج برنامج عمل وتدريب يومي منتظم.",
     healthTestsAr: "الورك والكوع والعيون",
     sources: ["AKC Breed Standard", "FCI Standard #15"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 10, train: 10, family: 6, guard: 10, shedding: 6, grooming: 2, apartment: 2, heatTolerance: 7 },
     compatible: { kids: false, dogs: false, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1615751072497-5f5169febe17?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/belgian-malinois.jpg"
   },
   {
     id: "beagle",
@@ -381,10 +381,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "تنظيف الأذنين المتدليتين أسبوعياً والمشي بالمقود.",
     healthTestsAr: "الغدة الدرقية، الانزلاق الغضروفي، الصرع",
     sources: ["AKC Breed Standard", "FCI Standard #161"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 8, train: 6, family: 9, guard: 4, shedding: 5, grooming: 2, apartment: 8, heatTolerance: 7 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/beagle.jpg"
   },
   {
     id: "pomeranian",
@@ -412,10 +412,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "استخدم صديرة (Harness) وليس طوق رقبة وتفريش الأسنان دورياً.",
     healthTestsAr: "خلع الرضفة، انخماص القصبة الهوائية، الأسنان",
     sources: ["AKC Breed Standard", "FCI Standard #97"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 6, train: 7, family: 7, guard: 5, shedding: 7, grooming: 8, apartment: 10, heatTolerance: 4 },
     compatible: { kids: false, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/pomeranian.jpg"
   },
   {
     id: "shiba-inu",
@@ -443,14 +443,14 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "التدريب المبكر على الاستدعاء والمكافآت عالية القيمة.",
     healthTestsAr: "خلع الرضفة، الزرق، الحساسية الجلدية",
     sources: ["AKC Breed Standard", "FCI Standard #257"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 7, train: 5, family: 7, guard: 6, shedding: 8, grooming: 4, apartment: 9, heatTolerance: 6 },
     compatible: { kids: true, dogs: false, cats: true, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1583511666407-5f06533f2113?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/shiba-inu.jpg"
   },
   {
     id: "greyhound",
-    apiSlug: "greyhound",
+    apiSlug: "greyhound/english",
     nameAr: "جري هاوند (Greyhound)",
     nameEn: "Greyhound",
     groupCode: "hound",
@@ -474,10 +474,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "يحتاج فراشاً سميكاً وسترة شتوية في البرد.",
     healthTestsAr: "حساسية التخدير، فحص العظام والقلب",
     sources: ["AKC Breed Standard", "FCI Standard #158"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 5, train: 7, family: 9, guard: 2, shedding: 2, grooming: 1, apartment: 9, heatTolerance: 7 },
     compatible: { kids: true, dogs: true, cats: false, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/greyhound.jpg"
   },
   {
     id: "dachshund",
@@ -505,14 +505,14 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "ادعم الظهر باليدين عند حمله واستخدم منحدرات للسرير.",
     healthTestsAr: "الانزلاق الغضروفي (IVDD)، الأسنان",
     sources: ["AKC Breed Standard", "FCI Standard #148"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 6, train: 6, family: 8, guard: 6, shedding: 3, grooming: 2, apartment: 9, heatTolerance: 7 },
     compatible: { kids: false, dogs: true, cats: false, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1612195583950-b8fd34c87093?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/dachshund.jpg"
   },
   {
     id: "goldendoodle-mix",
-    apiSlug: "retriever/golden",
+    apiSlug: "goldendoodle",
     nameAr: "جولدن دودل (خليط جولدن × بودل)",
     nameEn: "Goldendoodle (Hybrid)",
     groupCode: "hybrid",
@@ -536,10 +536,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "تمشيط يومي لفك التشابك، ولا تفترض أنه خالٍ من الحساسية دون اختبار فردي.",
     healthTestsAr: "فحص الورك، العيون، وأمراض السلالتين الأبويتين",
     sources: ["WSAVA Crossbreed Advisory", "Canineverse Hybrid Registry Note"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 8, train: 9, family: 10, guard: 3, shedding: 3, grooming: 9, apartment: 7, heatTolerance: 5 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/goldendoodle-mix.jpg"
   },
   {
     id: "rottweiler",
@@ -567,10 +567,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "راقب الوزن والمفاصل واستمر في التنشئة الاجتماعية مع الغرباء منذ الشهر الثالث.",
     healthTestsAr: "فحص الورك والكوع (OFA)، القلب (SAS)، JLPP",
     sources: ["AKC Working Group", "FCI Standard #147"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 7, train: 8, family: 8, guard: 10, shedding: 5, grooming: 3, apartment: 5, heatTolerance: 5 },
     compatible: { kids: true, dogs: false, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1567752881298-894bb81f9379?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/rottweiler.jpg"
   },
   {
     id: "doberman",
@@ -598,10 +598,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "تحميه من البرد في الشتاء لغياب الطبقة السفلية من الفراء، ويحتاج جرياً يومياً.",
     healthTestsAr: "فحص عضلة القلب (DCM)، vWD، الورك، الغدة الدرقية",
     sources: ["AKC Breed Standard", "FCI Standard #143"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 9, train: 9, family: 8, guard: 10, shedding: 3, grooming: 2, apartment: 5, heatTolerance: 7 },
     compatible: { kids: true, dogs: false, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1605897472359-85e4b94d685d?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/doberman.jpg"
   },
   {
     id: "australian-shepherd",
@@ -629,14 +629,14 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "وفّر ألعاب البحث الذهني وتمشيطاً مرتين أسبوعياً.",
     healthTestsAr: "فحص طفرة MDR1 الدوائية، العيون (CEA)، الورك",
     sources: ["AKC Herding Group", "FCI Standard #342"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 10, train: 10, family: 9, guard: 5, shedding: 7, grooming: 6, apartment: 4, heatTolerance: 5 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1588943211346-0908a1fb0b01?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/australian-shepherd.jpg"
   },
   {
     id: "pembroke-corgi",
-    apiSlug: "corgi/cardigan",
+    apiSlug: "pembroke",
     nameAr: "كورجي بيومبروك الويلزي",
     nameEn: "Pembroke Welsh Corgi",
     groupCode: "herding",
@@ -660,10 +660,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "تجنب القفز العالي عن الأثاث وحافظ على لياقته لمنع إجهاد الظهر.",
     healthTestsAr: "IVDD، DM، فحص الورك والعيون",
     sources: ["AKC Breed Standard", "FCI Standard #39"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 7, train: 8, family: 9, guard: 5, shedding: 8, grooming: 5, apartment: 9, heatTolerance: 5 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1612536057832-2ff7ead58194?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/pembroke-corgi.jpg"
   },
   {
     id: "shih-tzu",
@@ -691,10 +691,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "نظف طيات الوجه وزوايا العين يومياً وابقِهِ في أجواء مكيفة صيفاً.",
     healthTestsAr: "فحص التنفس (BOAS)، العيون، الرضفة",
     sources: ["AKC Toy Group", "FCI Standard #208"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 4, train: 6, family: 9, guard: 2, shedding: 2, grooming: 9, apartment: 10, heatTolerance: 2 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/shih-tzu.jpg"
   },
   {
     id: "boxer",
@@ -722,10 +722,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "تجنب التمرين في الحر الشديد لقصر الأنف، ووفّر ألعاباً مطاطية آمنة.",
     healthTestsAr: "تخطيط القلب (ARVC)، الغدة الدرقية، الورك",
     sources: ["AKC Breed Standard", "FCI Standard #144"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 9, train: 8, family: 10, guard: 8, shedding: 3, grooming: 2, apartment: 6, heatTolerance: 4 },
     compatible: { kids: true, dogs: true, cats: false, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1543071220-6ee5bf71a54e?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/boxer.jpg"
   },
   {
     id: "pug",
@@ -753,10 +753,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "استخدم صديرة صدر بدلاً من طوق الرقبة وامشِهِ فقط في الأوقات الباردة.",
     healthTestsAr: "تنفس BOAS، العيون، اختبار PDE الجيني",
     sources: ["AKC Breed Standard", "FCI Standard #253"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 4, train: 6, family: 9, guard: 2, shedding: 7, grooming: 3, apartment: 10, heatTolerance: 1 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/pug.jpg"
   },
   {
     id: "samoyed",
@@ -784,10 +784,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "لا تحلق الفراء المزدوج صيفاً أبداً بل اعتمد التمشيط اليومي لإخراج الطبقة الميتة.",
     healthTestsAr: "فحص الكلى الوراثي، القلب، العيون، الورك",
     sources: ["AKC Working Group", "FCI Standard #212"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 8, train: 7, family: 9, guard: 3, shedding: 10, grooming: 10, apartment: 5, heatTolerance: 1 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1529429617124-95b109e86bb8?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/samoyed.jpg"
   },
   {
     id: "anatolian-shepherd",
@@ -815,10 +815,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "التنشئة المبكرة والسياج المرتفع الآمن ضروريان جداً.",
     healthTestsAr: "فحص الورك والكوع، الغدة الدرقية، Entropion",
     sources: ["AKC Breed Standard", "FCI Standard #331"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 6, train: 6, family: 7, guard: 10, shedding: 7, grooming: 4, apartment: 1, heatTolerance: 8 },
     compatible: { kids: true, dogs: false, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/anatolian-shepherd.jpg"
   },
   {
     id: "whippet",
@@ -846,10 +846,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "استخدم طوق Martingale العريض المخصص للسلوقيات ولا تفكه دون سياج.",
     healthTestsAr: "فحص القلب، العيون، اختبارات الصمم",
     sources: ["AKC Hound Group", "FCI Standard #162"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 6, train: 7, family: 9, guard: 2, shedding: 2, grooming: 1, apartment: 10, heatTolerance: 7 },
     compatible: { kids: true, dogs: true, cats: false, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/whippet.jpg"
   },
   {
     id: "afghan-hound",
@@ -877,10 +877,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "لا تتركه طليقاً قرب الشوارع وتفرغ لتمشيطه بانتظام.",
     healthTestsAr: "فحص الورك، إعتام عدسة العين المبكر، الغدة الدرقية",
     sources: ["AKC Hound Group", "FCI Standard #228"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 7, train: 5, family: 8, guard: 3, shedding: 4, grooming: 10, apartment: 6, heatTolerance: 7 },
     compatible: { kids: true, dogs: true, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/afghan-hound.jpg"
   },
   {
     id: "cavalier-spaniel",
@@ -908,10 +908,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "فحوصات القلب الدورية وتمشيط الأذنين لتفادي التشابك.",
     healthTestsAr: "إيكو القلب السنوي (MVD)، فحص الرأس SM، العيون والرضفة",
     sources: ["AKC Toy Group", "FCI Standard #136"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 5, train: 8, family: 10, guard: 1, shedding: 5, grooming: 6, apartment: 10, heatTolerance: 4 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1583511666407-5f06533f2113?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/cavalier-spaniel.jpg"
   },
   {
     id: "bichon-frise",
@@ -939,10 +939,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "حلاقة مهنية كل 5 أسابيع وتنظيف زوايا العين.",
     healthTestsAr: "الرضفة، العيون، فحوصات المثانة والتحسس",
     sources: ["AKC Breed Standard", "FCI Standard #215"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 6, train: 8, family: 10, guard: 2, shedding: 1, grooming: 9, apartment: 10, heatTolerance: 5 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1591769225440-811ad7d6eab3?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/bichon-frise.jpg"
   },
   {
     id: "jack-russell",
@@ -970,10 +970,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "تأمين السياج من الحفر وتقديم ألعاب تفريغ الطاقة الذهنية.",
     healthTestsAr: "PLL العدسات، LOA/SCA الجيني، السمع، الرضفة",
     sources: ["AKC Terrier Group", "FCI Standard #345"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 10, train: 8, family: 8, guard: 5, shedding: 5, grooming: 2, apartment: 6, heatTolerance: 7 },
     compatible: { kids: true, dogs: false, cats: false, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1588943211346-0908a1fb0b01?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/jack-russell.jpg"
   },
   {
     id: "great-dane",
@@ -1001,10 +1001,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "قسّم وجباته وتجنب الجري قبل الأكل بساعة أو بعده بساعتين للوقاية من التواء المعدة GDV.",
     healthTestsAr: "القلب، الورك، التواء المعدة الوقائي، العيون",
     sources: ["AKC Working Group", "FCI Standard #235"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 5, train: 8, family: 9, guard: 8, shedding: 4, grooming: 2, apartment: 6, heatTolerance: 5 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: false },
-    imageUrl: "https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/great-dane.jpg"
   },
   {
     id: "cocker-spaniel",
@@ -1032,10 +1032,10 @@ export const INITIAL_BREEDS: BreedSeed[] = [
     careTipAr: "جفف ونظف الأذنين المتدليتين أسبوعياً لتفادي الالتهابات.",
     healthTestsAr: "العيون (PRA)، الورك، الرضفة، الفحوصات الأذنية",
     sources: ["AKC Sporting Group", "FCI Standard #5"],
-    lastReviewedAt: "2026-11-26",
+    lastReviewedAt: "2026-11-30",
     ratings: { energy: 7, train: 8, family: 10, guard: 3, shedding: 5, grooming: 7, apartment: 8, heatTolerance: 5 },
     compatible: { kids: true, dogs: true, cats: true, firstTime: true },
-    imageUrl: "https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?auto=format&fit=crop&w=800&q=80"
+    imageUrl: "/breeds/cocker-spaniel.jpg"
   }
 ];
 

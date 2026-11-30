@@ -59,6 +59,32 @@ const DOG_FRIENDLY_PLACES = [
     noteEn: "Separate fenced play zones for small and large breeds.",
     lat: 24.417,
     lng: 54.343
+  },
+  {
+    id: "pl-5",
+    nameAr: "حديقة السبعين وممشى حدة الصباحي للكلاب المقودة",
+    nameEn: "Al-Sabeen Park & Hadda Morning Trail (Leashed)",
+    cityAr: "صنعاء",
+    cityEn: "Sana'a",
+    typeAr: "ممشى وحديقة",
+    typeEn: "Walkway & Park",
+    noteAr: "مسار صباحي مناسب للتمشية بالمقود في أجواء صنعاء المعتدلة.",
+    noteEn: "Crisp morning leashed walking route in Sana'a's mild climate.",
+    lat: 15.324,
+    lng: 44.205
+  },
+  {
+    id: "pl-6",
+    nameAr: "ممشى ساحل جولد مور (ساعات الفجر)",
+    nameEn: "Gold Mohur Coastline Trail (Dawn Hours)",
+    cityAr: "عدن",
+    cityEn: "Aden",
+    typeAr: "ساحل وممشى",
+    typeEn: "Coastal Trail",
+    noteAr: "مناسب قبل ارتفاع حرارة الرمال؛ احرص على حمل ماء شرب عذب للكلب.",
+    noteEn: "Best visited at dawn before sand temperatures rise; carry fresh water.",
+    lat: 12.766,
+    lng: 44.985
   }
 ];
 
@@ -83,6 +109,13 @@ const SEED_PROVIDER_EN: Record<string, { name: string; role: string; city: strin
     city: "Dubai",
     unit: "per package",
     bio: "Equipped mobile grooming van with medical shampoo and low-stress nail trimming."
+  },
+  "prov-4": {
+    name: "Sana'a Reference Veterinary Clinic",
+    role: "Vet Exams, Vaccines & Guidance",
+    city: "Sana'a",
+    unit: "per session",
+    bio: "Routine vaccinations, parasite checks, and travel certificate guidance serving Sana'a and Aden."
   }
 };
 
@@ -403,7 +436,9 @@ export function MarketplaceAndCommunityHub({
     الرياض: [24.7136, 46.6753],
     جدة: [21.5433, 39.1728],
     دبي: [25.2048, 55.2708],
-    أبوظبي: [24.4539, 54.3773]
+    أبوظبي: [24.4539, 54.3773],
+    صنعاء: [15.3694, 44.191],
+    عدن: [12.7855, 45.0187]
   };
 
   const mapMarkers: MapMarkerItem[] = [
@@ -457,6 +492,15 @@ export function MarketplaceAndCommunityHub({
         </div>
         <span className="text-[11px] text-emerald-300 font-bold">
           {lang === "en" ? countryProfile.travelAndAdoptionLawEn : countryProfile.travelAndAdoptionLawAr}
+          {" · "}
+          <a
+            href={countryProfile.travelSourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-amber-300"
+          >
+            {countryProfile.travelSourceTitle} ({countryProfile.travelLastReviewedAt})
+          </a>
         </span>
       </div>
 
@@ -782,6 +826,8 @@ export function MarketplaceAndCommunityHub({
             <h3 className="font-black text-sm">{bi(lang, "دليل الأماكن المناسبة للكلاب (Dog-Friendly World)", "Dog-Friendly Places Directory")}</h3>
             <select value={placeCity} onChange={(e) => setPlaceCity(e.target.value)} className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
               <option value="all">{bi(lang, "كل المدن", "All Cities")}</option>
+              <option value="صنعاء">{bi(lang, "صنعاء", "Sana'a")}</option>
+              <option value="عدن">{bi(lang, "عدن", "Aden")}</option>
               <option value="الرياض">{bi(lang, "الرياض", "Riyadh")}</option>
               <option value="دبي">{bi(lang, "دبي", "Dubai")}</option>
               <option value="جدة">{bi(lang, "جدة", "Jeddah")}</option>
@@ -798,6 +844,14 @@ export function MarketplaceAndCommunityHub({
                 </div>
                 <h4 className="text-sm font-black">{lang === "en" ? pl.nameEn : pl.nameAr}</h4>
                 <p className="text-slate-500">{lang === "en" ? pl.noteEn : pl.noteAr}</p>
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${pl.lat}&mlon=${pl.lng}#map=14/${pl.lat}/${pl.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block text-[11px] text-amber-600 font-bold underline pt-1"
+                >
+                  {bi(lang, "فتح الإحداثيات في OpenStreetMap ↗", "Open coordinates in OpenStreetMap ↗")}
+                </a>
               </div>
             ))}
           </div>

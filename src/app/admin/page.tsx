@@ -41,6 +41,10 @@ export default function AdminDashboardPage() {
   const [data, setData] = useState<OverviewData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [loginBusy, setLoginBusy] = useState(false);
 
   // Issue Trust Certificate form
   const [badgeEntityId, setBadgeEntityId] = useState("prov-2");
@@ -78,7 +82,7 @@ export default function AdminDashboardPage() {
       const j = await res.json().catch(() => ({}));
       setError(
         res.status === 401 || res.status === 403
-          ? bi(currentLang, "الوصول مقصور على حساب الإدارة (admin@canineverse.app).", "Access restricted to Administrator accounts (admin@canineverse.app).")
+          ? bi(currentLang, "الوصول مقصور على حسابات الإدارة المخوّلة والطبيب البيطري الموثق.", "Access restricted to authorized administrator accounts.")
           : j.error || bi(currentLang, "خطأ غير متوقع", "Unexpected error")
       );
       setLoading(false);
@@ -240,12 +244,60 @@ export default function AdminDashboardPage() {
         )}
 
         {error && (
-          <div className="p-6 rounded-3xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 space-y-3">
-            <p className="font-bold text-sm">{error}</p>
-            <p className="text-xs">
-              {bi(lang, "لتجربة لوحة الإدارة، سجّل الدخول من الصفحة الرئيسية بحساب الإدارة:", "To access Admin Console, sign in on the home page using:")}{" "}
-              <code className="font-jakarta">admin@canineverse.app</code> / <code className="font-jakarta">Canine123!</code>
-            </p>
+          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900 text-slate-800 dark:text-slate-100 space-y-4 max-w-md mx-auto shadow-sm">
+            <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-200 text-xs font-bold">
+              {error}
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setLoginBusy(true);
+                setLoginError(null);
+                const r = await fetch("/api/auth/login", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email: loginEmail, password: loginPassword })
+                });
+                const j = await r.json().catch(() => ({}));
+                setLoginBusy(false);
+                if (!r.ok) {
+                  setLoginError(j.error || bi(lang, "بيانات الدخول غير صحيحة.", "Invalid credentials."));
+                  return;
+                }
+                setLoginPassword("");
+                loadOverview(lang);
+              }}
+              className="space-y-3 text-xs"
+            >
+              <strong className="block text-sm font-black">
+                {bi(lang, "تسجيل دخول الإدارة المصرّح لها", "Authorized Administrator Sign In")}
+              </strong>
+              {loginError && <p className="text-rose-600 font-bold">{loginError}</p>}
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder={bi(lang, "البريد الإلكتروني الإداري", "Admin email")}
+                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-jakarta"
+              />
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder={bi(lang, "كلمة المرور", "Password")}
+                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-jakarta"
+              />
+              <button
+                type="submit"
+                disabled={loginBusy}
+                className="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white font-bold"
+              >
+                {loginBusy ? bi(lang, "جارٍ التحقق...", "Verifying...") : bi(lang, "دخول إلى لوحة الإدارة", "Sign In to Admin")}
+              </button>
+            </form>
           </div>
         )}
 

@@ -229,27 +229,13 @@ export function AiAndPassportHub({
           <p className="text-xs text-slate-500 max-w-md mx-auto">
             {bi(
               lang,
-              "سجّل الدخول أو فعّل المعاينة السريعة بحساب المالك التجريبي لفتح مختبر التجارب الغذائية والسلوكية وشبكة الأدلة وبطاقة الهوية.",
-              "Sign in or launch our instant demo owner account to unlock food/behavior experiments, Evidence Graph, and QR Passport."
+              "سجّل الدخول أو أنشئ حساباً مجانياً لفتح السجل الصحي الموحد ومختبر التجارب الغذائية والسلوكية وبطاقة QR المشفرة.",
+              "Sign in or create a free account to unlock your unified health record, food/behavior experiments lab, and QR identity card."
             )}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <button
-              onClick={async () => {
-                const res = await fetch("/api/auth/login", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email: "demo@canineverse.app", password: "Canine123!" })
-                });
-                const j = await res.json();
-                if (res.ok && j.user) onAuthenticated?.(j.user);
-              }}
-              className="px-6 py-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold"
-            >
-              {bi(lang, "معاينة فورية بحساب المالك التجريبي (صقر)", "Instant Demo Preview (Owner)")}
-            </button>
-            <button onClick={onOpenAuth} className="px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
-              {bi(lang, "تسجيل الدخول / إنشاء حساب آخر", "Sign In / Register")}
+            <button onClick={onOpenAuth} className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+              {bi(lang, "تسجيل الدخول / إنشاء حساب مجاني", "Sign In / Free Registration")}
             </button>
           </div>
         </div>
@@ -427,6 +413,38 @@ export function AiAndPassportHub({
                       </div>
                     </div>
                   )}
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="space-y-0.5">
+                    <strong className="block font-black">{bi(lang, "حقوق البيانات والخصوصية (تصدير وحذف)", "Your Privacy & Data Control (Export & Delete)")}</strong>
+                    <span className="text-[11px] text-slate-500">
+                      {bi(lang, "يمكنك تحميل نسخة JSON من كل سجلاتك أو حذف حسابك نهائياً. يمكنك أيضاً إدارة الموافقة البحثية من تبويب Baseline.", "Download a full JSON copy of your records or permanently delete your account & pet records.")}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <a href="/api/account/data" className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-bold">
+                      {bi(lang, "تصدير بياناتي (JSON)", "Export My Data")}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const ok = window.confirm(
+                          bi(lang, "هل أنت متأكد من حذف حسابك وكل سجلات الكلاب نهائياً؟ لا يمكن التراجع.", "Permanently delete your account and all dog records? This cannot be undone.")
+                        );
+                        if (!ok) return;
+                        const r = await fetch("/api/account/data", {
+                          method: "DELETE",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ confirmPhrase: "DELETE" })
+                        });
+                        if (r.ok) window.location.href = "/";
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold"
+                    >
+                      {bi(lang, "حذف الحساب والبيانات", "Delete Account")}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -54,9 +54,14 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
   const [vaccines, setVaccines] = useState<{
     milestones: Array<{ weeks: number; dueDateIso: string; core: boolean; titleAr: string; titleEn: string; detailsAr: string; detailsEn: string }>;
     source: string;
+    sourceUrl?: string;
+    lastReviewedAt?: string;
     disclaimerAr: string;
     disclaimerEn: string;
   } | null>(null);
+  const [riskYoungPuppy, setRiskYoungPuppy] = useState(false);
+  const [riskDehydration, setRiskDehydration] = useState(false);
+  const [riskBreathingOrPain, setRiskBreathingOrPain] = useState(false);
 
   useEffect(() => {
     fetch("/api/clinical/evaluate", {
@@ -280,9 +285,25 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
       {subTab === "vaccines" && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-black">{bi(lang, "محرك جدول التطعيمات المخصص (AAHA 2024)", "AAHA 2024 Personalized Vaccination Engine")}</h2>
-              {vaccines && <p className="text-xs text-slate-500">{bi(lang, vaccines.disclaimerAr, vaccines.disclaimerEn)}</p>}
+            <div className="space-y-1 max-w-2xl">
+              <h2 className="text-lg font-black">{bi(lang, "مفكرة التطعيمات الإرشادية (AAHA)", "AAHA Vaccination Schedule Reference")}</h2>
+              {vaccines && (
+                <>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{bi(lang, vaccines.disclaimerAr, vaccines.disclaimerEn)}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {bi(lang, "المصدر:", "Source:")}{" "}
+                    <a
+                      href={vaccines.sourceUrl || "https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/recommendations-for-core-and-noncore-vaccines/"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-amber-600 font-bold underline"
+                    >
+                      {vaccines.source}
+                    </a>{" "}
+                    · {bi(lang, "آخر مراجعة:", "Reviewed:")} {vaccines.lastReviewedAt || "2026-11-30"}
+                  </p>
+                </>
+              )}
             </div>
             <div className="flex gap-3 text-xs">
               <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
@@ -311,43 +332,83 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
 
       {subTab === "triage" && (() => {
         const chosen = SYMPTOMS_LIST.filter((s) => selectedSymptoms.includes(s.id));
-        const hasEm = chosen.some((c) => c.severity === "emergency");
-        const hasUrg = chosen.some((c) => c.severity === "urgent");
+        const hasRiskFactor = riskYoungPuppy || riskDehydration || riskBreathingOrPain;
+        const hasEm = chosen.some((c) => c.severity === "emergency") || riskBreathingOrPain || (hasRiskFactor && chosen.length > 0);
+        const hasUrg = chosen.some((c) => c.severity === "urgent") || hasRiskFactor;
         return (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              {SYMPTOMS_LIST.map((sym) => {
-                const checked = selectedSymptoms.includes(sym.id);
-                return (
-                  <label key={sym.id} className={`flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer ${checked ? "border-amber-500 bg-amber-50/70 dark:bg-amber-950/20" : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"}`}>
-                    <input type="checkbox" checked={checked} onChange={() => setSelectedSymptoms((prev) => checked ? prev.filter((x) => x !== sym.id) : [...prev, sym.id])} className="mt-0.5 accent-amber-500" />
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">{bi(lang, sym.systemAr, sym.systemEn)}</span>
-                      <span className="font-bold">{bi(lang, sym.labelAr, sym.labelEn)}</span>
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-            <div className="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
-              <span className={`inline-block px-3 py-1 rounded-xl font-black ${hasEm ? "bg-rose-600 text-white" : hasUrg ? "bg-amber-500 text-white" : "bg-emerald-600 text-white"}`}>
-                {chosen.length === 0
-                  ? bi(lang, "حدد الأعراض", "Select Symptoms")
-                  : hasEm
-                    ? bi(lang, "طوارئ بيطرية فورية", "Immediate Vet Emergency")
-                    : hasUrg
-                      ? bi(lang, "فحص خلال 12-24 ساعة", "Vet Exam Within 12-24h")
-                      : bi(lang, "مراقبة منزلية", "Home Monitoring")}
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200">
+              <strong className="block font-black">
+                {bi(lang, "تنبيه هام: هذه الأداة إرشادية أولية فقط وليست أداة تشخيصية", "Educational Triage Guide Only — NOT a Veterinary Diagnosis")}
+              </strong>
+              <span>
+                {bi(
+                  lang,
+                  "عند وجود صغر العمر، أو علامات جفاف، أو صعوبة تنفس، أو ألم حاد، لا تنتظر وتوجّه فوراً للطبيب البيطري.",
+                  "If the dog is a young puppy, dehydrated, having breathing difficulty, or in acute pain, do NOT wait — seek emergency veterinary care immediately."
+                )}
               </span>
-              {chosen.map((c) => (
-                <div key={c.id} className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                  <strong className="block">{bi(lang, c.labelAr, c.labelEn)}</strong>
-                  <span className="text-slate-500">{bi(lang, c.noteAr, c.noteEn)}</span>
-                </div>
-              ))}
-              <p className="text-[11px] text-rose-600 font-bold">
-                {bi(lang, "ممنوع إعطاء أي دواء بشري للكلب. الفحص إرشادي ولا يستبدل الطبيب.", "Never give human medications. Triage guidance does not replace veterinary diagnosis.")}
-              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+              <label className="flex items-center gap-2 font-bold cursor-pointer">
+                <input type="checkbox" checked={riskYoungPuppy} onChange={(e) => setRiskYoungPuppy(e.target.checked)} className="accent-rose-600" />
+                <span>{bi(lang, "عمر صغير (<6 أشهر) / سلالة قزمية أو مسنّ", "Young puppy (<6 mo) / toy or senior")}</span>
+              </label>
+              <label className="flex items-center gap-2 font-bold cursor-pointer">
+                <input type="checkbox" checked={riskDehydration} onChange={(e) => setRiskDehydration(e.target.checked)} className="accent-rose-600" />
+                <span>{bi(lang, "جفاف / لثة شاحبة أو جافة / رفض شرب الماء", "Dehydration / pale dry gums / refuses water")}</span>
+              </label>
+              <label className="flex items-center gap-2 font-bold cursor-pointer">
+                <input type="checkbox" checked={riskBreathingOrPain} onChange={(e) => setRiskBreathingOrPain(e.target.checked)} className="accent-rose-600" />
+                <span>{bi(lang, "صعوبة تنفس / ألم حاد / انهيار", "Breathing trouble / severe pain / collapse")}</span>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                {SYMPTOMS_LIST.map((sym) => {
+                  const checked = selectedSymptoms.includes(sym.id);
+                  return (
+                    <label key={sym.id} className={`flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer ${checked ? "border-amber-500 bg-amber-50/70 dark:bg-amber-950/20" : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"}`}>
+                      <input type="checkbox" checked={checked} onChange={() => setSelectedSymptoms((prev) => checked ? prev.filter((x) => x !== sym.id) : [...prev, sym.id])} className="mt-0.5 accent-amber-500" />
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">{bi(lang, sym.systemAr, sym.systemEn)}</span>
+                        <span className="font-bold">{bi(lang, sym.labelAr, sym.labelEn)}</span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+                <span className={`inline-block px-3 py-1 rounded-xl font-black ${hasEm ? "bg-rose-600 text-white" : hasUrg ? "bg-amber-500 text-white" : "bg-emerald-600 text-white"}`}>
+                  {chosen.length === 0 && !hasRiskFactor
+                    ? bi(lang, "حدد الأعراض أو عوامل الخطورة", "Select Symptoms or Risk Factors")
+                    : hasEm
+                      ? bi(lang, "توجيه طارئ: راجع طبيباً بيطرياً فوراً — لا تنتظر", "EMERGENCY: Seek Veterinary Care Immediately — Do NOT Wait")
+                      : hasUrg
+                        ? bi(lang, "تقييم بيطري عاجل اليوم (وإذا ساءت الحالة توجه فوراً للطوارئ)", "Prompt Vet Evaluation Today (Go to ER immediately if worsening)")
+                        : bi(lang, "مراقبة حذرة واستشارة بيطرية عند استمرار الأعراض", "Careful Observation & Vet Consult if Persistent")}
+                </span>
+                {hasRiskFactor && (
+                  <p className="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 font-bold">
+                    {bi(
+                      lang,
+                      "تم رصد عامل خطورة (عمر صغير / جفاف / صعوبة تنفس): يُمنع الانتظار ويجب التقييم البيطري المباشر فوراً.",
+                      "High-risk factor selected (young age / dehydration / breathing trouble): do not delay — immediate veterinary evaluation is advised."
+                    )}
+                  </p>
+                )}
+                {chosen.map((c) => (
+                  <div key={c.id} className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <strong className="block">{bi(lang, c.labelAr, c.labelEn)}</strong>
+                    <span className="text-slate-500">{bi(lang, c.noteAr, c.noteEn)}</span>
+                  </div>
+                ))}
+                <p className="text-[11px] text-rose-600 font-bold">
+                  {bi(lang, "ممنوع إعطاء أي دواء بشري للكلب. هذه القائمة إرشادية وليست تشخيصاً طبياً.", "Never give human medications. Guidance only — not a medical diagnosis.")}
+                </p>
+              </div>
             </div>
           </div>
         );

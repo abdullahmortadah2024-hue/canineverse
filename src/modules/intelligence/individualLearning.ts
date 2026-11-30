@@ -13,6 +13,8 @@ import {
   weightLogs
 } from "@/db/schema";
 
+export const MIN_COHORT_SAMPLE_SIZE = 5;
+
 export interface CohortPriorSuggestion {
   cohortPriorRef: string;
   category: "food_change" | "training_protocol" | "behavior_desensitization" | "environment_shift" | "social_intro";
@@ -23,7 +25,8 @@ export interface CohortPriorSuggestion {
 }
 
 /**
- * Pure cohort prior aggregator: computes anonymized non-confounded success patterns strictly from consenting pets.
+ * Pure cohort prior aggregator: computes anonymized non-confounded exploratory patterns strictly from consenting pets,
+ * enforcing a minimum k-anonymity / sample threshold (default n >= 5) before surfacing percentages.
  */
 export function aggregateAnonymizedCohortPriors(params: {
   targetPetId: string;
@@ -38,7 +41,9 @@ export function aggregateAnonymizedCohortPriors(params: {
     interventionAr: string;
   }>;
   assessments: Array<{ experimentId: string; outcomeStatus: string; causalConfidence: string }>;
+  minSampleSize?: number;
 }): CohortPriorSuggestion[] {
+  const minSamples = params.minSampleSize ?? MIN_COHORT_SAMPLE_SIZE;
   const consentingMap = new Set(
     params.consentingBaselines.filter((b) => b.researchConsent && b.petId !== params.targetPetId).map((b) => b.petId)
   );
@@ -84,7 +89,7 @@ export function aggregateAnonymizedCohortPriors(params: {
 
   const out: CohortPriorSuggestion[] = [];
   for (const [cat, stats] of buckets.entries()) {
-    if (stats.total === 0) continue;
+    if (stats.total < minSamples) continue;
     const rate = Math.round((stats.improvedValid / stats.total) * 100);
     if (rate < 50) continue;
     out.push({
@@ -94,7 +99,7 @@ export function aggregateAnonymizedCohortPriors(params: {
       improvedRatePct: rate,
       suggestedInterventionAr: stats.sampleText,
       cautionAr:
-        "نمط إحصائي مجهول الهوية من كلاب متقاربة وافق ملاكها بحثياً؛ يُقترح كبداية تجربة فردية لكلبك ولا يُفترض تطابق نتيجته مسبقاً."
+        "نمط إحصائي استكشافي مجهول الهوية (n>=5) من كلاب متقاربة وافق ملاكها بحثياً؛ ليس دليلاً سريرياً ويُقترح كتجربة فردية بإشراف بيطري عند اللزوم."
     });
   }
   return out.sort((a, b) => b.improvedRatePct - a.improvedRatePct).slice(0, 3);
