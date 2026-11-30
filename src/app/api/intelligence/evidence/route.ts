@@ -7,20 +7,27 @@ import { buildIndividualIntelligenceSnapshot } from "@/modules/intelligence/indi
 import { linkEvidenceRelation, recordEvidenceNode, reviseEvidenceNode } from "@/modules/intelligence/evidenceGraph";
 
 export async function GET(req: Request) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  try {
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
 
-  const url = new URL(req.url);
-  const petId = url.searchParams.get("petId");
-  if (!petId) return NextResponse.json({ error: "petId مطلوب" }, { status: 400 });
+    const url = new URL(req.url);
+    const petId = url.searchParams.get("petId");
+    if (!petId) return NextResponse.json({ error: "petId مطلوب" }, { status: 400 });
 
-  const vetGrant = req.headers.get("x-vet-grant-token");
-  const access = await verifyPetWriteAccess(petId, session, vetGrant);
-  if (!access.authorized) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+    const vetGrant = req.headers.get("x-vet-grant-token");
+    const access = await verifyPetWriteAccess(petId, session, vetGrant);
+    if (!access.authorized) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
 
-  await ensureAndUpdateBaselineProfile(petId, session.userId, session.role);
-  const snapshot = await buildIndividualIntelligenceSnapshot(petId);
-  return NextResponse.json(snapshot);
+    await ensureAndUpdateBaselineProfile(petId, session.userId, session.role);
+    const snapshot = await buildIndividualIntelligenceSnapshot(petId);
+    return NextResponse.json(snapshot);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to load evidence snapshot" },
+      { status: 500 }
+    );
+  }
 }
 
 const CreateOrReviseEvidenceSchema = z.object({
