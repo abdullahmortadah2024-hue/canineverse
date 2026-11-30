@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, Lock, UserPlus } from "lucide-react";
 import { bi, type AppLang } from "@/modules/i18n/localization";
 
@@ -26,6 +26,17 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeBtnRef.current?.focus();
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -67,6 +78,7 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
             <span>{mode === "login" ? bi(lang, "تسجيل الدخول إلى Canineverse", "Sign In to Canineverse") : bi(lang, "إنشاء حساب جديد", "Create Account")}</span>
           </h3>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label={bi(lang, "إغلاق نافذة الدخول", "Close sign in dialog")}

@@ -60,7 +60,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${cairo.variable} ${jakarta.variable}`} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${jakarta.variable} overflow-x-hidden`} suppressHydrationWarning>
       <body className="font-cairo bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen overflow-x-hidden">
         {children}
       </body>

@@ -491,7 +491,7 @@ export function MarketplaceAndCommunityHub({
           </span>
         </div>
         <span className="text-[11px] text-emerald-300 font-bold">
-          {lang === "en" ? countryProfile.travelAndAdoptionLawEn : countryProfile.travelAndAdoptionLawAr}
+          {lang === "en" ? `${countryProfile.travelAndAdoptionLawEn} · ${countryProfile.rabiesRuleEn}` : `${countryProfile.travelAndAdoptionLawAr} · ${countryProfile.rabiesRuleAr}`}
           {" · "}
           <a
             href={countryProfile.travelSourceUrl}

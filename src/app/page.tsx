@@ -249,21 +249,21 @@ export default function HomePage() {
       </a>
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-16 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-600 to-teal-700 text-white flex items-center justify-center shadow-md" aria-hidden="true">
+          <div className="min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-600 to-teal-700 text-white flex items-center justify-center shadow-md shrink-0" aria-hidden="true">
                 <Dog className="w-6 h-6" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span translate="no" className="text-lg sm:text-xl font-black tracking-tight">Canineverse</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-teal-600/15 text-teal-800 dark:text-teal-300 font-bold">Canine Care & Evidence</span>
+                  <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded bg-teal-600/15 text-teal-800 dark:text-teal-300 font-bold">Canine Care & Evidence</span>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 hidden sm:block">{dict.brandSubtitle}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs shrink-0 relative">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs relative">
               <select
                 value={country}
                 onChange={(e) => changeCountry(e.target.value as CountryCode)}
@@ -347,7 +347,7 @@ export default function HomePage() {
                   </button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setAuthOpen(true)} className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-amber-500 text-white font-bold hover:opacity-95 transition-opacity">
+                <button type="button" onClick={() => setAuthOpen(true)} className="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-amber-500 text-white font-bold hover:opacity-95 transition-opacity whitespace-nowrap">
                   {bi(lang, "دخول / حساب", "Sign In")}
                 </button>
               )}
@@ -410,7 +410,7 @@ export default function HomePage() {
               )}
             </h1>
           </div>
-          <div className="flex flex-wrap gap-2.5 text-xs font-bold shrink-0">
+          <div className="flex flex-wrap gap-2.5 text-xs font-bold w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
@@ -420,7 +420,7 @@ export default function HomePage() {
                   setAuthOpen(true);
                 }
               }}
-              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition-colors max-w-full text-start sm:text-center"
             >
               {user
                 ? bi(lang, "افتح مختبر التوأم الرقمي", "Open Digital Twin Lab")
@@ -429,7 +429,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => selectTab("clinic")}
-              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors max-w-full text-start sm:text-center"
             >
               {bi(lang, "فاحص الطوارئ والسمّية (مجاني دائماً)", "Emergency & Toxicity Checker (Free)")}
             </button>
@@ -451,7 +451,7 @@ export default function HomePage() {
         </nav>
 
         {activeTab === "breeds" && <BreedsHub lang={lang} />}
-        {activeTab === "clinic" && <ClinicHub lang={lang} user={user} />}
+        {activeTab === "clinic" && <ClinicHub lang={lang} user={user} country={country} />}
         {activeTab === "training" && <TrainingAndChallengesHub user={user} lang={lang} onOpenLab={() => selectTab("passport")} />}
         {activeTab === "viral" && <ViralStudioHub user={user} lang={lang} />}
         {activeTab === "passport" && (

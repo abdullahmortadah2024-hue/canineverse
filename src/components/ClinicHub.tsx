@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { FlaskConical, Utensils, Syringe, TrendingUp, Siren, ShieldAlert } from "lucide-react";
 import { SYMPTOMS_LIST, FOOD_SAFETY_LIST } from "@/modules/clinical/foods";
-import { bi, type AppLang } from "@/modules/i18n/localization";
+import { bi, COUNTRY_PROFILES, type AppLang, type CountryCode } from "@/modules/i18n/localization";
 
-export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string } | null }) {
+export function ClinicHub({ lang, user, country = "SA" }: { lang: AppLang; user?: { id: string } | null; country?: CountryCode }) {
   const [subTab, setSubTab] = useState<"toxicity" | "triage" | "nutrition" | "vaccines" | "foods">("toxicity");
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [foodFilter, setFoodFilter] = useState<"all" | "toxic" | "safe" | "caution">("all");
@@ -326,6 +326,38 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
                 </span>
               </div>
             ))}
+          </div>
+
+          <div className="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 space-y-2 text-xs">
+            <h3 className="font-black text-sky-900 dark:text-sky-200">
+              {bi(lang, "متطلبات السفر والتطعيمات الحدودية (تُراجع حسب البلد والمسار والناقل)", "Border Travel & Tapeworm Guidance (Verify Country, Route & Carrier)")}
+            </h3>
+            <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <strong>{lang === "en" ? COUNTRY_PROFILES[country].nameEn : COUNTRY_PROFILES[country].nameAr}:</strong>{" "}
+              {lang === "en" ? COUNTRY_PROFILES[country].rabiesRuleEn : COUNTRY_PROFILES[country].rabiesRuleAr}{" "}
+              <a
+                href={COUNTRY_PROFILES[country].travelSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-bold text-sky-700 dark:text-sky-300"
+              >
+                {COUNTRY_PROFILES[country].travelSourceTitle} ({COUNTRY_PROFILES[country].travelLastReviewedAt})
+              </a>
+            </p>
+            {country !== "UK" && (
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>{bi(lang, "مثال السفر إلى المملكة المتحدة (GOV.UK):", "UK Travel Reference (GOV.UK):")}</strong>{" "}
+                {lang === "en" ? COUNTRY_PROFILES.UK.rabiesRuleEn : COUNTRY_PROFILES.UK.rabiesRuleAr}{" "}
+                <a
+                  href={COUNTRY_PROFILES.UK.travelSourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-bold text-sky-700 dark:text-sky-300"
+                >
+                  {COUNTRY_PROFILES.UK.travelSourceTitle} ({COUNTRY_PROFILES.UK.travelLastReviewedAt})
+                </a>
+              </p>
+            )}
           </div>
         </div>
       )}

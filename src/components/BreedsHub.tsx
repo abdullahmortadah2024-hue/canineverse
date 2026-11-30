@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Compass, Sparkles, GitCompare, Search, ShieldCheck, X } from "lucide-react";
 import { bi, type AppLang } from "@/modules/i18n/localization";
 
@@ -43,6 +43,17 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
   const [query, setQuery] = useState("");
   const [recognitionFilter, setRecognitionFilter] = useState("all");
   const [selected, setSelected] = useState<BreedRow | null>(null);
+  const closeModalBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!selected) return;
+    closeModalBtnRef.current?.focus();
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setSelected(null);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selected]);
 
   const [space, setSpace] = useState<"apartment" | "house" | "yard">("apartment");
   const [climate, setClimate] = useState<"hot" | "moderate" | "cold">("hot");
@@ -276,6 +287,7 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
                 <p className="text-xs text-amber-600 dark:text-amber-400 font-bold">{recognitionBadge(selected)} · {bi(lang, selected.originAr, selected.originEn)}</p>
               </div>
               <button
+                ref={closeModalBtnRef}
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label={bi(lang, "إغلاق تفاصيل السلالة", "Close breed details")}
