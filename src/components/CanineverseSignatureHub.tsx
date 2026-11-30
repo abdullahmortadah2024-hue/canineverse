@@ -277,24 +277,24 @@ export function CanineverseSignatureHub({
           <form onSubmit={submitChampionship} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-end gap-3">
             <div>
               <label className="text-xs font-bold block mb-1">{bi(lang, "الكلب المشارك", "Competing Dog")}</label>
-              <select value={champPetId} onChange={(e) => setChampPetId(e.target.value)} className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <select aria-label={bi(lang, "اختر الكلب المشارك", "Select participating dog")} value={champPetId} onChange={(e) => setChampPetId(e.target.value)} className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
                 {pets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold block mb-1">{bi(lang, "الفئة الموسمية", "Season Category")}</label>
-              <select value={champCategory} onChange={(e) => setChampCategory(e.target.value as typeof champCategory)} className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <label htmlFor="champ-category-select" className="text-xs font-bold block mb-1">{bi(lang, "الفئة الموسمية", "Season Category")}</label>
+              <select id="champ-category-select" value={champCategory} onChange={(e) => setChampCategory(e.target.value as typeof champCategory)} className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
                 <option value="photography">{bi(lang, "أفضل لقطة تصوير (Photography)", "Photography")}</option>
                 <option value="obedience">{bi(lang, "أعلى تحكم وطاعة (Obedience)", "Obedience")}</option>
                 <option value="agility">{bi(lang, "أسرع رشاقة ووثب (Agility)", "Agility")}</option>
               </select>
             </div>
             <div className="flex-1 min-w-[200px]">
-              <label className="text-xs font-bold block mb-1">{bi(lang, "عنوان المشاركة في بطولة 2026-Q4", "2026-Q4 Entry Title")}</label>
-              <input value={champTitle} onChange={(e) => setChampTitle(e.target.value)} placeholder={bi(lang, "مثال: قفزة بطل الحديقة في ثوانٍ...", "e.g. Fastest park agility sprint...")} className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" required />
+              <label htmlFor="champ-entry-title" className="text-xs font-bold block mb-1">{bi(lang, "عنوان المشاركة في بطولة 2026-Q4", "2026-Q4 Entry Title")}</label>
+              <input id="champ-entry-title" value={champTitle} onChange={(e) => setChampTitle(e.target.value)} placeholder={bi(lang, "مثال: قفزة بطل الحديقة في ثوانٍ…", "e.g. Fastest park agility sprint…")} className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" required />
             </div>
             <button type="submit" className="px-5 py-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5">
-              <Send className="w-3.5 h-3.5" /> {bi(lang, "رشّح كلبك للبطولة", "Submit Entry")}
+              <Send className="w-3.5 h-3.5" aria-hidden="true" /> {bi(lang, "رشّح كلبك للبطولة", "Submit Entry")}
             </button>
           </form>
 
@@ -302,8 +302,8 @@ export function CanineverseSignatureHub({
             {entries.map((entry, idx) => (
               <div key={entry.id} className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col">
                 <div className="relative h-44 bg-slate-100 dark:bg-slate-800">
-                  <img src={entry.imageUrl} alt={entry.petName} className="w-full h-full object-cover" />
-                  <span className="absolute top-3 end-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-black">
+                  <img src={entry.imageUrl} alt={entry.petName} width={400} height={176} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <span className="absolute top-3 end-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-black tabular-nums">
                     #{idx + 1} · {entry.category}
                   </span>
                 </div>
@@ -312,8 +312,8 @@ export function CanineverseSignatureHub({
                     <h4 className="font-black text-sm">{entry.titleAr}</h4>
                     <p className="text-xs text-slate-500">{entry.petName} · {entry.breedLabel}</p>
                   </div>
-                  <button onClick={() => voteEntry(entry.id)} className="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-white text-amber-700 dark:text-amber-300 text-xs font-black flex items-center justify-center gap-1.5 transition">
-                    <Heart className="w-3.5 h-3.5" /> {bi(lang, `صوّت الآن (${entry.votesCount})`, `Vote (${entry.votesCount})`)}
+                  <button type="button" onClick={() => voteEntry(entry.id)} className="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-white text-amber-700 dark:text-amber-300 text-xs font-black flex items-center justify-center gap-1.5 transition-colors tabular-nums">
+                    <Heart className="w-3.5 h-3.5" aria-hidden="true" /> {bi(lang, `صوّت الآن (${entry.votesCount})`, `Vote (${entry.votesCount})`)}
                   </button>
                 </div>
               </div>

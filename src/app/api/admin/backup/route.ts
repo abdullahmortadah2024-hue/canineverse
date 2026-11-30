@@ -156,7 +156,8 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Content-Disposition": `attachment; filename="canineverse-backup-${now.slice(0, 10)}.json"`
+        "Content-Disposition": `attachment; filename="canineverse-backup-${now.slice(0, 10)}.json"`,
+        "Cache-Control": "private, no-store"
       }
     });
   } catch (err) {

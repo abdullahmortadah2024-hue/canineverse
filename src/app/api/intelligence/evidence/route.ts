@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
     await ensureAndUpdateBaselineProfile(petId, session.userId, session.role);
     const snapshot = await buildIndividualIntelligenceSnapshot(petId);
-    return NextResponse.json(snapshot);
+    return NextResponse.json(snapshot, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load evidence snapshot" },

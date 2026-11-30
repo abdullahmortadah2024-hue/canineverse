@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq, desc, and } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { providers, bookings, auditLogs } from "@/db/schema";
+import { providers, bookings, pets, auditLogs } from "@/db/schema";
 import { ensureDatabaseSeeded } from "@/db/seed";
 import { getSession } from "@/modules/auth/session";
 
@@ -47,6 +47,13 @@ export async function POST(req: Request) {
   const provRows = await db.select().from(providers).where(eq(providers.id, parsed.data.providerId)).limit(1);
   const prov = provRows[0];
   if (!prov) return NextResponse.json({ error: "مقدم الخدمة غير موجود." }, { status: 404 });
+
+  if (parsed.data.petId) {
+    const [petRow] = await db.select({ ownerId: pets.ownerId }).from(pets).where(eq(pets.id, parsed.data.petId)).limit(1);
+    if (!petRow || (petRow.ownerId !== session.userId && session.role !== "admin")) {
+      return NextResponse.json({ error: "غير مصرح بربط الحجز بملف هذا الكلب." }, { status: 403 });
+    }
+  }
 
   // Server-authoritative total calculation
   const totalPrice = prov.pricePerUnit * parsed.data.qty;

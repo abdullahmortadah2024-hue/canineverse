@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications, pets } from "@/db/schema";
 import { ensureDatabaseSeeded } from "@/db/seed";
@@ -66,9 +66,12 @@ export async function PATCH(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
 
-  const { notificationId } = (await req.json()) as { notificationId?: string };
+  const { notificationId } = (await req.json().catch(() => ({}))) as { notificationId?: string };
   if (notificationId) {
-    await db.update(notifications).set({ isRead: true }).where(eq(notifications.id, notificationId));
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(and(eq(notifications.id, notificationId), eq(notifications.userId, session.userId)));
   } else {
     await db.update(notifications).set({ isRead: true }).where(eq(notifications.userId, session.userId));
   }

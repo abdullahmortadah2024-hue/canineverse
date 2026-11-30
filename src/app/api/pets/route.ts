@@ -42,7 +42,7 @@ export async function GET() {
     })
   );
 
-  return NextResponse.json({ authenticated: true, pets: enriched });
+  return NextResponse.json({ authenticated: true, pets: enriched }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(req: Request) {

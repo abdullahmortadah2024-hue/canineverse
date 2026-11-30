@@ -203,13 +203,14 @@ export function AiAndPassportHub({
         <form onSubmit={askCompanion} className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
+            aria-label={bi(lang, "استشارة المساعد الذكي", "Ask AI Companion")}
             value={aiQuestion}
             onChange={(e) => setAiQuestion(e.target.value)}
-            placeholder={bi(lang, "اسأل عن كمية الأكل، تدريب النباح، أو العناية اليومية...", "Ask about daily meals, bark training, or routine care...")}
+            placeholder={bi(lang, "اسأل عن كمية الأكل، تدريب النباح، أو العناية اليومية…", "Ask about daily meals, bark training, or routine care…")}
             className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-slate-400"
           />
           <button type="submit" disabled={aiLoading} className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0">
-            {aiLoading ? bi(lang, "جارٍ التحليل...", "Analyzing...") : bi(lang, "استشارة المساعد", "Ask Companion")}
+            {aiLoading ? bi(lang, "جارٍ التحليل…", "Analyzing…") : bi(lang, "استشارة المساعد", "Ask Companion")}
           </button>
         </form>
 
@@ -265,10 +266,10 @@ export function AiAndPassportHub({
 
           {newPetOpen && (
             <form onSubmit={handleCreatePet} className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
-              <input type="text" required minLength={2} placeholder={bi(lang, "اسم الكلب", "Dog Name")} value={name} onChange={(e) => setName(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-              <input type="text" required minLength={2} placeholder={bi(lang, "السلالة", "Breed")} value={breedLabel} onChange={(e) => setBreedLabel(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-              <input type="date" required value={dob} onChange={(e) => setDob(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-              <input type="number" step="0.1" min={0.5} max={110} required placeholder={bi(lang, "الوزن كجم", "Weight (kg)")} value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              <input type="text" required minLength={2} aria-label={bi(lang, "اسم الكلب", "Dog Name")} placeholder={bi(lang, "اسم الكلب", "Dog Name")} value={name} onChange={(e) => setName(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              <input type="text" required minLength={2} aria-label={bi(lang, "السلالة", "Breed")} placeholder={bi(lang, "السلالة", "Breed")} value={breedLabel} onChange={(e) => setBreedLabel(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              <input type="date" required aria-label={bi(lang, "تاريخ الميلاد", "Date of birth")} value={dob} onChange={(e) => setDob(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              <input type="number" step="0.1" min={0.5} max={110} required aria-label={bi(lang, "الوزن كجم", "Weight (kg)")} placeholder={bi(lang, "الوزن كجم", "Weight (kg)")} value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
               <button type="submit" className="py-2.5 rounded-xl bg-amber-500 text-white font-bold">{bi(lang, "حفظ الملف", "Save Dog Profile")}</button>
             </form>
           )}
@@ -276,7 +277,7 @@ export function AiAndPassportHub({
           {activePet && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 text-center space-y-4">
-                <img src={activePet.avatarUrl} alt={localizeKnownDogField(activePet.name, lang)} className="w-24 h-24 rounded-full mx-auto object-cover border-4 border-amber-500" />
+                <img src={activePet.avatarUrl} alt={localizeKnownDogField(activePet.name, lang)} width={96} height={96} decoding="async" className="w-24 h-24 rounded-full mx-auto object-cover border-4 border-amber-500" />
                 <div>
                   <h3 className="text-xl font-black">{localizeKnownDogField(activePet.name, lang)}</h3>
                   <p className="text-xs text-amber-600 font-bold">{localizeKnownDogField(activePet.breedLabel, lang)} · {activePet.weightKg} {bi(lang, "كجم", "kg")}</p>
@@ -302,7 +303,7 @@ export function AiAndPassportHub({
                 )}
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
-                  <input type="text" placeholder={bi(lang, "آخر موقع شوهد فيه (عند الفقدان)", "Last seen location (if lost)")} value={lostLocation} onChange={(e) => setLostLocation(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+                  <input type="text" aria-label={bi(lang, "آخر موقع شوهد فيه", "Last seen location")} placeholder={bi(lang, "آخر موقع شوهد فيه (عند الفقدان)", "Last seen location (if lost)")} value={lostLocation} onChange={(e) => setLostLocation(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
                   <button
                     onClick={() => handlePetAction({ type: "toggle_lost", isLost: !activePet.isLost, lostLastSeen: lostLocation || "City Center" })}
                     className={`w-full py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 ${activePet.isLost ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`}
@@ -339,7 +340,7 @@ export function AiAndPassportHub({
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div className="flex gap-2">
-                      <input type="number" step="0.1" placeholder={bi(lang, "وزن جديد كجم", "New weight kg")} value={newWeight} onChange={(e) => setNewWeight(e.target.value)} className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+                      <input type="number" step="0.1" aria-label={bi(lang, "وزن جديد بالكيلوجرام", "New weight in kg")} placeholder={bi(lang, "وزن جديد كجم", "New weight kg")} value={newWeight} onChange={(e) => setNewWeight(e.target.value)} className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
                       <button
                         onClick={() => { if (Number(newWeight) >= 0.5) { handlePetAction({ type: "weight", weightKg: Number(newWeight) }); setNewWeight(""); } }}
                         className="px-4 py-2 rounded-xl bg-amber-500 text-white font-bold"
@@ -348,7 +349,7 @@ export function AiAndPassportHub({
                       </button>
                     </div>
                     <div className="flex gap-2">
-                      <input type="text" placeholder={bi(lang, "تطعيم / دواء / زيارة...", "Vaccine / med / visit...")} value={medTitle} onChange={(e) => setMedTitle(e.target.value)} className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+                      <input type="text" aria-label={bi(lang, "اسم التطعيم أو الدواء أو الزيارة", "Vaccine, medication, or visit")} placeholder={bi(lang, "تطعيم / دواء / زيارة…", "Vaccine / med / visit…")} value={medTitle} onChange={(e) => setMedTitle(e.target.value)} className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
                       <button
                         onClick={() => { if (medTitle.trim().length >= 3) { handlePetAction({ type: "medical", recordType: "visit", title: medTitle }); setMedTitle(""); } }}
                         className="px-4 py-2 rounded-xl bg-sky-600 text-white font-bold"
@@ -383,12 +384,12 @@ export function AiAndPassportHub({
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2 items-center">
-                    <select value={recClimate} onChange={(e) => setRecClimate(e.target.value as typeof recClimate)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                    <select aria-label={bi(lang, "المناخ", "Climate")} value={recClimate} onChange={(e) => setRecClimate(e.target.value as typeof recClimate)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                       <option value="hot">{bi(lang, "مناخ حار", "Hot Climate")}</option>
                       <option value="moderate">{bi(lang, "مناخ معتدل", "Moderate Climate")}</option>
                       <option value="cold">{bi(lang, "مناخ بارد", "Cold Climate")}</option>
                     </select>
-                    <select value={recActivity} onChange={(e) => setRecActivity(e.target.value as typeof recActivity)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                    <select aria-label={bi(lang, "مستوى النشاط", "Activity level")} value={recActivity} onChange={(e) => setRecActivity(e.target.value as typeof recActivity)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                       <option value="low">{bi(lang, "نشاط منخفض", "Low Activity")}</option>
                       <option value="moderate">{bi(lang, "نشاط متوسط", "Moderate Activity")}</option>
                       <option value="high">{bi(lang, "نشاط رياضي عالٍ", "High Activity")}</option>

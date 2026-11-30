@@ -97,7 +97,7 @@ export async function GET() {
       recentOrders,
       recentBookings,
       auditLogs: logs
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "ERROR";
     const status = msg === "UNAUTHORIZED" ? 401 : msg === "FORBIDDEN" ? 403 : 500;

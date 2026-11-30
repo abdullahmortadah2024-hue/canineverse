@@ -53,15 +53,26 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-heading"
+      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overscroll-contain"
+    >
       <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-black flex items-center gap-2">
-            {mode === "login" ? <Lock className="w-5 h-5 text-amber-500" /> : <UserPlus className="w-5 h-5 text-amber-500" />}
+          <h3 id="auth-modal-heading" className="text-lg font-black flex items-center gap-2">
+            {mode === "login" ? <Lock className="w-5 h-5 text-amber-500" aria-hidden="true" /> : <UserPlus className="w-5 h-5 text-amber-500" aria-hidden="true" />}
             <span>{mode === "login" ? bi(lang, "تسجيل الدخول إلى Canineverse", "Sign In to Canineverse") : bi(lang, "إنشاء حساب جديد", "Create Account")}</span>
           </h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-            <X className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={bi(lang, "إغلاق نافذة الدخول", "Close sign in dialog")}
+            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -87,9 +98,12 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           {mode === "register" && (
             <div>
-              <label className="block font-bold mb-1">{bi(lang, "الاسم الكامل:", "Full Name:")}</label>
+              <label htmlFor="auth-full-name" className="block font-bold mb-1">{bi(lang, "الاسم الكامل:", "Full Name:")}</label>
               <input
+                id="auth-full-name"
+                name="name"
                 type="text"
+                autoComplete="name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -98,9 +112,14 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
             </div>
           )}
           <div>
-            <label className="block font-bold mb-1">{bi(lang, "البريد الإلكتروني:", "Email:")}</label>
+            <label htmlFor="auth-email" className="block font-bold mb-1">{bi(lang, "البريد الإلكتروني:", "Email:")}</label>
             <input
+              id="auth-email"
+              name="email"
               type="email"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -108,9 +127,12 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
             />
           </div>
           <div>
-            <label className="block font-bold mb-1">{bi(lang, "كلمة المرور:", "Password:")}</label>
+            <label htmlFor="auth-password" className="block font-bold mb-1">{bi(lang, "كلمة المرور:", "Password:")}</label>
             <input
+              id="auth-password"
+              name="password"
               type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               required
               minLength={8}
               value={password}
@@ -124,7 +146,7 @@ export function AuthModal({ open, lang = "ar", onClose, onAuthenticated }: AuthM
             className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm"
           >
             {submitting
-              ? bi(lang, "جارٍ التنفيذ...", "Submitting...")
+              ? bi(lang, "جارٍ التنفيذ…", "Submitting…")
               : mode === "login"
                 ? bi(lang, "دخول آمن", "Secure Sign In")
                 : bi(lang, "إنشاء الحساب", "Create Account")}

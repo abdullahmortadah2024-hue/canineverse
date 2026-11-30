@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { adoptableDogs, adoptionApplications } from "@/db/schema";
 import { ensureDatabaseSeeded } from "@/db/seed";
 import { getSession } from "@/modules/auth/session";
+import { checkRateLimit } from "@/modules/security/rateLimit";
 
 const ApplySchema = z.object({
   dogId: z.string().min(1),
@@ -21,6 +22,11 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const ipKey = req.headers.get("x-forwarded-for") || "local-adopt";
+  const rate = checkRateLimit(`adoption:${ipKey}`, 8, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json({ error: "تم إرسال طلبات كثيرة مؤخراً؛ حاول بعد دقيقة." }, { status: 429 });
+  }
   await ensureDatabaseSeeded();
   const session = await getSession();
   const body = await req.json();

@@ -1,8 +1,32 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { getPublicSiteUrl } from "@/modules/seo/siteUrl";
 
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "600", "700", "800", "900"],
+  variable: "--font-cairo",
+  display: "swap"
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap"
+});
+
 const siteUrl = getPublicSiteUrl();
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#020617" }
+  ],
+  width: "device-width",
+  initialScale: 1
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -36,8 +60,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <body className="font-cairo bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen">
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${jakarta.variable}`} suppressHydrationWarning>
+      <body className="font-cairo bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen overflow-x-hidden">
         {children}
       </body>
     </html>

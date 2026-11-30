@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { communityPosts } from "@/db/schema";
 import { ensureDatabaseSeeded } from "@/db/seed";
 import { getSession } from "@/modules/auth/session";
+import { checkRateLimit } from "@/modules/security/rateLimit";
 
 const CreatePostSchema = z.object({
   postType: z.enum(["story", "challenge_30", "lost_alert"]),
@@ -24,6 +25,11 @@ export async function POST(req: Request) {
   await ensureDatabaseSeeded();
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "سجل الدخول للمشاركة في المجتمع." }, { status: 401 });
+
+  const postRate = checkRateLimit(`community-post:${session.userId}`, 10, 60_000);
+  if (!postRate.allowed) {
+    return NextResponse.json({ error: "تم نشر عدة منشورات متتالية؛ انتظر قليلاً." }, { status: 429 });
+  }
 
   const body = await req.json();
   const parsed = CreatePostSchema.safeParse(body);
@@ -47,7 +53,12 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const { postId } = (await req.json()) as { postId: string };
+  const ipKey = req.headers.get("x-forwarded-for") || "local-like";
+  const rate = checkRateLimit(`community-like:${ipKey}`, 30, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+  const { postId } = (await req.json().catch(() => ({}))) as { postId: string };
   if (!postId) return NextResponse.json({ error: "Missing postId" }, { status: 400 });
   await db
     .update(communityPosts)

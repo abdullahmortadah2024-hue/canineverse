@@ -628,7 +628,7 @@ export function MarketplaceAndCommunityHub({
               return (
                 <div key={p.id} className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
                   <div>
-                    <img src={p.imageUrl} alt={title} className="h-44 w-full object-cover" />
+                    <img src={p.imageUrl} alt={title} width={400} height={176} loading="lazy" decoding="async" className="h-44 w-full object-cover" />
                     <div className="p-4 space-y-1.5">
                       <div className="flex justify-between text-xs font-bold"><span className="text-amber-600">{p.brand}</span><span>{bi(lang, "المخزون", "Stock")}: {p.stock}</span></div>
                       <h4 className="font-black text-sm">{title}</h4>
@@ -672,7 +672,7 @@ export function MarketplaceAndCommunityHub({
                 })}
               </div>
               <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <input type="text" placeholder={bi(lang, "كود الخصم (DOG10)", "Coupon code (DOG10)")} value={coupon} onChange={(e) => setCoupon(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+                <input aria-label={bi(lang, "كود الخصم", "Discount coupon code")} type="text" autoComplete="off" placeholder={bi(lang, "كود الخصم (DOG10)", "Coupon code (DOG10)")} value={coupon} onChange={(e) => setCoupon(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
                 <button onClick={checkoutOrder} className="px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold">{bi(lang, "إتمام الطلب بالخادم", "Checkout Order")}</button>
               </div>
             </div>
@@ -714,7 +714,7 @@ export function MarketplaceAndCommunityHub({
               const dMed = lang === "en" && enDog ? enDog.medical : d.medicalNoteAr;
               return (
                 <div key={d.id} className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row">
-                  <img src={d.imageUrl} alt={dName} className="w-full sm:w-44 h-48 sm:h-auto object-cover" />
+                  <img src={d.imageUrl} alt={dName} width={176} height={192} loading="lazy" decoding="async" className="w-full sm:w-44 h-48 sm:h-auto object-cover" />
                   <div className="p-5 space-y-2 text-xs flex-1 flex flex-col justify-between">
                     <div className="space-y-1.5">
                       <h3 className="text-base font-black">{dName}</h3>

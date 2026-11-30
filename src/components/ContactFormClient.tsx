@@ -42,17 +42,17 @@ export function ContactFormClient({ lang }: { lang: AppLang }) {
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block font-bold mb-1">{bi(lang, "الاسم:", "Name:")}</label>
-          <input required minLength={2} value={name} onChange={(e) => setName(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <label htmlFor="contact-name" className="block font-bold mb-1">{bi(lang, "الاسم:", "Name:")}</label>
+          <input id="contact-name" name="name" autoComplete="name" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
         </div>
         <div>
-          <label className="block font-bold mb-1">{bi(lang, "البريد الإلكتروني:", "Email:")}</label>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-jakarta" />
+          <label htmlFor="contact-email" className="block font-bold mb-1">{bi(lang, "البريد الإلكتروني:", "Email:")}</label>
+          <input id="contact-email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-jakarta" />
         </div>
       </div>
       <div>
-        <label className="block font-bold mb-1">{bi(lang, "موضوع الطلب:", "Topic:")}</label>
-        <select value={topic} onChange={(e) => setTopic(e.target.value as typeof topic)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+        <label htmlFor="contact-topic" className="block font-bold mb-1">{bi(lang, "موضوع الطلب:", "Topic:")}</label>
+        <select id="contact-topic" name="topic" value={topic} onChange={(e) => setTopic(e.target.value as typeof topic)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
           <option value="privacy">{bi(lang, "طلب تصدير / حذف البيانات / سحب الموافقة البحثية", "Data Export / Deletion / Withdraw Research Consent")}</option>
           <option value="medical_feedback">{bi(lang, "مراجعة محتوى بيطري أو سلالات", "Veterinary Content / Breed Standard Feedback")}</option>
           <option value="billing_refund">{bi(lang, "الحجوزات أو طلبات الاسترداد", "Bookings / Refund Request")}</option>
@@ -60,11 +60,11 @@ export function ContactFormClient({ lang }: { lang: AppLang }) {
         </select>
       </div>
       <div>
-        <label className="block font-bold mb-1">{bi(lang, "التفاصيل:", "Message:")}</label>
-        <textarea required minLength={10} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+        <label htmlFor="contact-message" className="block font-bold mb-1">{bi(lang, "التفاصيل:", "Message:")}</label>
+        <textarea id="contact-message" name="message" required minLength={10} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
       </div>
       <button type="submit" disabled={busy} className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold">
-        {busy ? bi(lang, "جارٍ الإرسال...", "Sending...") : bi(lang, "إرسال الطلب", "Submit Request")}
+        {busy ? bi(lang, "جارٍ الإرسال…", "Sending…") : bi(lang, "إرسال الطلب", "Submit Request")}
       </button>
     </form>
   );

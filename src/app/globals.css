@@ -3,13 +3,49 @@
 @variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  :root {
+    color-scheme: light;
+    scroll-padding-top: 5.5rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
   body {
-    font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-family: var(--font-cairo), "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    touch-action: manipulation;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #d97706;
+      outline-offset: 2px;
+    }
   }
 }
 
 .font-jakarta {
-  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {

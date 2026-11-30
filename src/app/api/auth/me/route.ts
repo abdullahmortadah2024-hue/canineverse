@@ -7,7 +7,7 @@ import { clearSessionCookie, getSession } from "@/modules/auth/session";
 
 export async function GET() {
   const session = await getSession();
-  if (!session) return NextResponse.json({ user: null });
+  if (!session) return NextResponse.json({ user: null }, { headers: { "Cache-Control": "private, no-store" } });
 
   const rows = await db
     .select({
@@ -24,7 +24,7 @@ export async function GET() {
     .where(eq(users.id, session.userId))
     .limit(1);
 
-  return NextResponse.json({ user: rows[0] || null });
+  return NextResponse.json({ user: rows[0] || null }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 const PrefsSchema = z.object({

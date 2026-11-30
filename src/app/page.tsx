@@ -1,17 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Dog, Compass, Stethoscope, FileHeart, Briefcase, Award, Sparkles, ShieldCheck, Moon, Sun, LogOut, UserCheck, Globe2, Bell } from "lucide-react";
-import { AuthModal, AuthUser } from "@/components/AuthModal";
+import type { AuthUser } from "@/components/AuthModal";
 import { BreedsHub } from "@/components/BreedsHub";
-import { ClinicHub } from "@/components/ClinicHub";
-import { TrainingAndChallengesHub } from "@/components/TrainingAndChallengesHub";
-import { ViralStudioHub } from "@/components/ViralStudioHub";
-import { AiAndPassportHub } from "@/components/AiAndPassportHub";
-import { MarketplaceAndCommunityHub } from "@/components/MarketplaceAndCommunityHub";
-import { CanineverseSignatureHub } from "@/components/CanineverseSignatureHub";
 import { COUNTRY_PROFILES, UI_DICTIONARY, bi, type CountryCode } from "@/modules/i18n/localization";
+
+function TabSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      className="min-h-[420px] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 flex items-center justify-center text-xs font-bold text-slate-500"
+    >
+      Canineverse…
+    </div>
+  );
+}
+
+const AuthModal = dynamic(() => import("@/components/AuthModal").then((m) => m.AuthModal), { ssr: false });
+const ClinicHub = dynamic(() => import("@/components/ClinicHub").then((m) => m.ClinicHub), { loading: () => <TabSkeleton /> });
+const TrainingAndChallengesHub = dynamic(() => import("@/components/TrainingAndChallengesHub").then((m) => m.TrainingAndChallengesHub), { loading: () => <TabSkeleton /> });
+const ViralStudioHub = dynamic(() => import("@/components/ViralStudioHub").then((m) => m.ViralStudioHub), { loading: () => <TabSkeleton /> });
+const AiAndPassportHub = dynamic(() => import("@/components/AiAndPassportHub").then((m) => m.AiAndPassportHub), { loading: () => <TabSkeleton /> });
+const MarketplaceAndCommunityHub = dynamic(() => import("@/components/MarketplaceAndCommunityHub").then((m) => m.MarketplaceAndCommunityHub), { loading: () => <TabSkeleton /> });
+const CanineverseSignatureHub = dynamic(() => import("@/components/CanineverseSignatureHub").then((m) => m.CanineverseSignatureHub), { loading: () => <TabSkeleton /> });
 
 type MainTab = "breeds" | "clinic" | "training" | "viral" | "passport" | "market" | "signature";
 
@@ -227,19 +241,25 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-amber-600 focus:text-white focus:text-xs focus:font-bold"
+      >
+        {bi(lang, "تخطي إلى المحتوى الرئيسي", "Skip to main content")}
+      </a>
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 shrink-0">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-600 to-teal-700 text-white flex items-center justify-center shadow-md" aria-hidden="true">
                 <Dog className="w-6 h-6" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-lg sm:text-xl font-black">Canineverse</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">Global SaaS</span>
+                  <span translate="no" className="text-lg sm:text-xl font-black tracking-tight">Canineverse</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-teal-600/15 text-teal-800 dark:text-teal-300 font-bold">Canine Care & Evidence</span>
                 </div>
-                <p className="text-[11px] text-slate-500 hidden sm:block">{dict.brandSubtitle}</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 hidden sm:block">{dict.brandSubtitle}</p>
               </div>
             </div>
 
@@ -260,13 +280,16 @@ export default function HomePage() {
               {user && (
                 <div className="relative">
                   <button
+                    type="button"
                     onClick={() => { setNotifOpen(!notifOpen); loadNotifications(); }}
-                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 relative"
+                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 relative"
+                    aria-label={bi(lang, "مركز الإشعارات الذكي", "Open Smart Notifications")}
+                    aria-expanded={notifOpen}
                     title={bi(lang, "الإشعارات الذكية", "Smart Notifications")}
                   >
-                    <Bell className="w-4 h-4" />
+                    <Bell className="w-4 h-4" aria-hidden="true" />
                     {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center">
+                      <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center tabular-nums">
                         {unreadCount}
                       </span>
                     )}
@@ -275,21 +298,22 @@ export default function HomePage() {
                     <div className="absolute end-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 z-50">
                       <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                         <strong className="text-xs font-black">{bi(lang, "مركز الإشعارات الذكي", "Smart Notifications")}</strong>
-                        <button onClick={markAllNotifsRead} className="text-[10px] text-amber-600 font-bold">{bi(lang, "تحديد كمقروء", "Mark all read")}</button>
+                        <button type="button" onClick={markAllNotifsRead} className="text-[10px] text-amber-600 font-bold">{bi(lang, "تحديد كمقروء", "Mark all read")}</button>
                       </div>
                       <button
+                        type="button"
                         onClick={pushSubscribed ? disablePush : enableFreePush}
-                        className={`w-full py-1.5 px-2.5 rounded-xl text-[10px] font-bold text-center ${
+                        className={`w-full py-2 px-2.5 rounded-xl text-[10px] font-bold text-center ${
                           pushSubscribed
                             ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25"
-                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25"
+                            : "bg-amber-500/15 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25"
                         }`}
                       >
                         {pushSubscribed
                           ? bi(lang, "إلغاء اشتراك إشعارات Web Push", "Unsubscribe Web Push Alerts")
                           : bi(lang, "تفعيل اشتراك Web Push عبر الخادم (أو معاينة محلية)", "Subscribe Web Push Alerts")}
                       </button>
-                      {pushMsg && <p className="text-[10px] text-emerald-600 font-bold">{pushMsg}</p>}
+                      {pushMsg && <p aria-live="polite" className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold">{pushMsg}</p>}
                       <div className="space-y-1.5 max-h-60 overflow-y-auto">
                         {notifs.map((n) => (
                           <div key={n.id} className={`p-2 rounded-xl text-[11px] ${n.isRead ? "bg-slate-50 dark:bg-slate-800/50 text-slate-400" : "bg-amber-50 dark:bg-amber-950/30 font-semibold"}`}>
@@ -312,32 +336,56 @@ export default function HomePage() {
                 <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold">
                   <UserCheck className="w-4 h-4" />
                   <span className="hidden xl:inline">{user.name}</span>
-                  <button onClick={logout} className="p-1 hover:text-rose-500" title={bi(lang, "خروج", "Sign Out")}><LogOut className="w-3.5 h-3.5" /></button>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    aria-label={bi(lang, "تسجيل الخروج", "Sign Out")}
+                    className="p-1.5 hover:text-rose-500"
+                    title={bi(lang, "خروج", "Sign Out")}
+                  >
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
                 </div>
               ) : (
-                <button onClick={() => setAuthOpen(true)} className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-amber-500 text-white font-bold">
+                <button type="button" onClick={() => setAuthOpen(true)} className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-amber-500 text-white font-bold hover:opacity-95 transition-opacity">
                   {bi(lang, "دخول / حساب", "Sign In")}
                 </button>
               )}
 
-              <button onClick={toggleLang} className="px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold">{lang === "ar" ? "EN" : "AR"}</button>
-              <button onClick={toggleDark} className="p-2 rounded-xl border border-slate-200 dark:border-slate-700">{dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}</button>
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label={bi(lang, "تبديل اللغة إلى الإنجليزية", "Switch language to Arabic")}
+                className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                {lang === "ar" ? "EN" : "AR"}
+              </button>
+              <button
+                type="button"
+                onClick={toggleDark}
+                aria-label={bi(lang, "تبديل الوضع الليلي والنهاري", "Toggle dark theme")}
+                className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                {dark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+              </button>
             </div>
           </div>
 
-          <nav className="hidden lg:flex items-center justify-center gap-1 pb-2.5">
+          <nav aria-label={bi(lang, "التنقل الرئيسي", "Primary navigation")} className="hidden lg:flex items-center justify-center gap-1 pb-2.5">
             <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl text-xs font-bold">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => selectTab(item.id)}
-                    className={`whitespace-nowrap px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all ${
-                      activeTab === item.id ? "bg-amber-500 text-white" : "text-slate-600 dark:text-slate-300 hover:text-amber-600"
+                    aria-current={activeTab === item.id ? "page" : undefined}
+                    className={`whitespace-nowrap px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors ${
+                      activeTab === item.id ? "bg-amber-600 text-white shadow-sm" : "text-slate-700 dark:text-slate-200 hover:text-amber-600"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -347,23 +395,24 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-        <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-slate-900 via-slate-900 to-amber-950 text-white border border-slate-800 shadow-lg flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1 max-w-2xl">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+        <section aria-label={bi(lang, "ملخص المنصة", "Platform overview")} className="rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-slate-900 via-slate-900 to-teal-950 text-white border border-slate-800 shadow-lg flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black">Canineverse Intelligence Core</span>
-              <span className="text-[11px] text-amber-200 font-bold">Observed → Inferred → Validated</span>
+              <span translate="no" className="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">Canineverse Intelligence Core</span>
+              <span translate="no" className="text-[11px] text-teal-200 font-bold">Observed · Inferred · Validated</span>
             </div>
-            <h1 className="text-base sm:text-lg font-black">
+            <h1 className="text-lg sm:text-xl font-black text-balance leading-snug">
               {bi(
                 lang,
-                "ليس مجرد تطبيق عناية بالكلاب — نظام ذكاء حي وتوأم رقمي يتعلم من استجابة كلبك الفعلية",
-                "Not Another Dog Care App — A Closed-Loop Living Intelligence System for Every Dog"
+                "منصة رعاية الكلاب المبنية على الأدلة — التوأم الرقمي، السلالات الموثقة، وإرشاد الطوارئ",
+                "Evidence-Based Canine Wellness — Living Digital Twin, Verified Breeds & Clinical Guidance"
               )}
             </h1>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs font-bold shrink-0">
+          <div className="flex flex-wrap gap-2.5 text-xs font-bold shrink-0">
             <button
+              type="button"
               onClick={() => {
                 if (user) {
                   selectTab("passport");
@@ -371,32 +420,35 @@ export default function HomePage() {
                   setAuthOpen(true);
                 }
               }}
-              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white"
+              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition-colors"
             >
               {user
-                ? bi(lang, "افتح مختبر التوأم الرقمي ←", "Open Digital Twin Lab →")
-                : bi(lang, "سجّل دخولك لفتح التوأم الرقمي ←", "Sign In to Open Digital Twin Lab →")}
+                ? bi(lang, "افتح مختبر التوأم الرقمي", "Open Digital Twin Lab")
+                : bi(lang, "سجّل دخولك لفتح التوأم الرقمي", "Sign In for Digital Twin Lab")}
             </button>
             <button
+              type="button"
               onClick={() => selectTab("clinic")}
-              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15"
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors"
             >
-              {bi(lang, "فاحص الطوارئ والسمّية (مجاني 100%)", "Emergency & Toxicity Checker (100% Free)")}
+              {bi(lang, "فاحص الطوارئ والسمّية (مجاني دائماً)", "Emergency & Toxicity Checker (Free)")}
             </button>
           </div>
-        </div>
+        </section>
 
-        <div className="flex lg:hidden gap-2 overflow-x-auto pb-2 text-xs font-bold">
+        <nav aria-label={bi(lang, "قائمة الجوال", "Mobile section switcher")} className="flex lg:hidden gap-2 overflow-x-auto pb-2 text-xs font-bold">
           {navItems.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => selectTab(item.id)}
-              className={`px-3 py-1.5 rounded-lg shrink-0 ${activeTab === item.id ? "bg-amber-500 text-white" : "bg-white dark:bg-slate-900"}`}
+              aria-current={activeTab === item.id ? "page" : undefined}
+              className={`px-3.5 py-2 rounded-lg shrink-0 transition-colors ${activeTab === item.id ? "bg-amber-600 text-white" : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"}`}
             >
               {item.label}
             </button>
           ))}
-        </div>
+        </nav>
 
         {activeTab === "breeds" && <BreedsHub lang={lang} />}
         {activeTab === "clinic" && <ClinicHub lang={lang} user={user} />}

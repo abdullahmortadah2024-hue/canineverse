@@ -189,13 +189,13 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
           <div className="space-y-4 text-xs">
             <h2 className="text-xl font-black">{bi(lang, "حاسبة الجرعة التقديرية للشوكولاتة (Merck Veterinary Manual)", "Chocolate Dose Estimator (Merck Veterinary Manual)")}</h2>
             <div>
-              <div className="flex justify-between font-bold mb-1"><span>{bi(lang, "وزن الكلب:", "Dog Weight:")}</span><span className="text-amber-600">{toxWeight} {bi(lang, "كجم", "kg")}</span></div>
-              <input type="range" min={1} max={60} step={0.5} value={toxWeight} onChange={(e) => setToxWeight(Number(e.target.value))} className="w-full accent-amber-500" />
+              <label htmlFor="tox-weight" className="flex justify-between font-bold mb-1"><span>{bi(lang, "وزن الكلب:", "Dog Weight:")}</span><span className="text-amber-600 tabular-nums">{toxWeight} {bi(lang, "كجم", "kg")}</span></label>
+              <input id="tox-weight" type="range" min={1} max={60} step={0.5} value={toxWeight} onChange={(e) => setToxWeight(Number(e.target.value))} className="w-full accent-amber-500" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-bold mb-1">{bi(lang, "نسبة الكاكاو والنوع:", "Chocolate Type:")}</label>
-                <select value={toxType} onChange={(e) => setToxType(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                <label htmlFor="tox-type" className="block font-bold mb-1">{bi(lang, "نسبة الكاكاو والنوع:", "Chocolate Type:")}</label>
+                <select id="tox-type" value={toxType} onChange={(e) => setToxType(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                   <option value="white">{bi(lang, "شوكولاتة بيضاء", "White Chocolate")}</option>
                   <option value="milk">{bi(lang, "شوكولاتة بالحليب", "Milk Chocolate")}</option>
                   <option value="dark55">{bi(lang, "داكنة 50%-60%", "Semi-Sweet / Dark (50-60%)")}</option>
@@ -205,8 +205,8 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
                 </select>
               </div>
               <div>
-                <label className="block font-bold mb-1">{bi(lang, "الزمن منذ الابتلاع:", "Time Since Ingestion:")}</label>
-                <select value={toxTime} onChange={(e) => setToxTime(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                <label htmlFor="tox-time" className="block font-bold mb-1">{bi(lang, "الزمن منذ الابتلاع:", "Time Since Ingestion:")}</label>
+                <select id="tox-time" value={toxTime} onChange={(e) => setToxTime(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                   <option value="under1">{bi(lang, "< 1 ساعة", "< 1 hour")}</option>
                   <option value="1to4">{bi(lang, "1 - 4 ساعات", "1 - 4 hours")}</option>
                   <option value="over4">{bi(lang, "> 4 ساعات", "> 4 hours")}</option>
@@ -215,8 +215,8 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
               </div>
             </div>
             <div>
-              <div className="flex justify-between font-bold mb-1"><span>{bi(lang, "الكمية (جرام):", "Amount (grams):")}</span><span className="text-rose-600">{toxGrams} {bi(lang, "جرام", "g")}</span></div>
-              <input type="range" min={5} max={400} step={5} value={toxGrams} onChange={(e) => setToxGrams(Number(e.target.value))} className="w-full accent-rose-500" />
+              <label htmlFor="tox-grams" className="flex justify-between font-bold mb-1"><span>{bi(lang, "الكمية (جرام):", "Amount (grams):")}</span><span className="text-rose-600 tabular-nums">{toxGrams} {bi(lang, "جرام", "g")}</span></label>
+              <input id="tox-grams" type="range" min={5} max={400} step={5} value={toxGrams} onChange={(e) => setToxGrams(Number(e.target.value))} className="w-full accent-rose-500" />
             </div>
           </div>
 
@@ -237,20 +237,20 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
             <h3 className="text-lg font-black">{bi(lang, "حاسبة التغذية السريرية (WSAVA)", "WSAVA Clinical Nutrition Calculator")}</h3>
             <div>
-              <div className="flex justify-between font-bold mb-1"><span>{bi(lang, "الوزن:", "Weight:")}</span><span className="text-amber-600">{nutWeight} {bi(lang, "كجم", "kg")}</span></div>
-              <input type="range" min={1} max={70} step={0.5} value={nutWeight} onChange={(e) => setNutWeight(Number(e.target.value))} className="w-full accent-amber-500" />
+              <label htmlFor="nut-weight" className="flex justify-between font-bold mb-1"><span>{bi(lang, "الوزن:", "Weight:")}</span><span className="text-amber-600 tabular-nums">{nutWeight} {bi(lang, "كجم", "kg")}</span></label>
+              <input id="nut-weight" type="range" min={1} max={70} step={0.5} value={nutWeight} onChange={(e) => setNutWeight(Number(e.target.value))} className="w-full accent-amber-500" />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <select value={activityFactor} onChange={(e) => setActivityFactor(Number(e.target.value))} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <select aria-label={bi(lang, "معامل النشاط اليومي", "Daily activity multiplier")} value={activityFactor} onChange={(e) => setActivityFactor(Number(e.target.value))} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                 <option value={1.4}>{bi(lang, "منزلي قليل الحركة (1.4)", "Neutered / Low (1.4)")}</option>
                 <option value={1.6}>{bi(lang, "بالغ معتدل (1.6)", "Moderate Adult (1.6)")}</option>
                 <option value={2.0}>{bi(lang, "رياضي / نشط جداً (2.0)", "Active / Working (2.0)")}</option>
                 <option value={2.5}>{bi(lang, "جرو قيد النمو (2.5)", "Growing Puppy (2.5)")}</option>
               </select>
-              <input type="number" min={100} max={550} value={kcalPer100g} onChange={(e) => setKcalPer100g(Number(e.target.value))} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
+              <input aria-label={bi(lang, "السعرات لكل 100 جرام", "Kcal per 100g")} type="number" min={100} max={550} value={kcalPer100g} onChange={(e) => setKcalPer100g(Number(e.target.value))} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
             </div>
             {nutResult && (
-              <div className="grid grid-cols-3 gap-2 pt-2 text-center">
+              <div className="grid grid-cols-3 gap-2 pt-2 text-center tabular-nums">
                 <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30"><span className="text-slate-500 block">{bi(lang, "السعرات MER", "Daily MER")}</span><strong className="text-lg font-black text-amber-600">{nutResult.mer}</strong></div>
                 <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30"><span className="text-slate-500 block">{bi(lang, "الدراي فود/يوم", "Dry Food/Day")}</span><strong className="text-lg font-black text-emerald-600">{nutResult.dailyGrams}g</strong></div>
                 <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30"><span className="text-slate-500 block">{bi(lang, "ماء مقترح", "Water Target")}</span><strong className="text-lg font-black text-sky-600">{nutResult.estimatedWaterMl}ml</strong></div>
@@ -260,11 +260,11 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
           </div>
 
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
-            <h3 className="text-lg font-black flex items-center gap-2"><TrendingUp className="w-5 h-5 text-amber-500" /><span>{bi(lang, "متنبئ الوزن عند البلوغ للجراء", "Puppy Adult Weight Predictor")}</span></h3>
+            <h3 className="text-lg font-black flex items-center gap-2"><TrendingUp className="w-5 h-5 text-amber-500" aria-hidden="true" /><span>{bi(lang, "متنبئ الوزن عند البلوغ للجراء", "Puppy Adult Weight Predictor")}</span></h3>
             <div className="grid grid-cols-3 gap-2">
-              <input type="number" min={6} max={50} value={pupWeeks} onChange={(e) => setPupWeeks(Number(e.target.value))} placeholder={bi(lang, "العمر بالأسابيع", "Age (weeks)")} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
-              <input type="number" min={0.3} max={50} step={0.1} value={pupKg} onChange={(e) => setPupKg(Number(e.target.value))} placeholder={bi(lang, "الوزن الحالي", "Current kg")} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
-              <select value={pupSize} onChange={(e) => setPupSize(e.target.value as never)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <input aria-label={bi(lang, "العمر بالأسابيع", "Puppy age in weeks")} type="number" min={6} max={50} value={pupWeeks} onChange={(e) => setPupWeeks(Number(e.target.value))} placeholder={bi(lang, "العمر بالأسابيع", "Age (weeks)")} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
+              <input aria-label={bi(lang, "الوزن الحالي بالكيلوجرام", "Current puppy weight in kg")} type="number" min={0.3} max={50} step={0.1} value={pupKg} onChange={(e) => setPupKg(Number(e.target.value))} placeholder={bi(lang, "الوزن الحالي", "Current kg")} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
+              <select aria-label={bi(lang, "فئة حجم السلالة", "Breed size category")} value={pupSize} onChange={(e) => setPupSize(e.target.value as never)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                 <option value="small">{bi(lang, "صغير", "Small")}</option>
                 <option value="medium">{bi(lang, "متوسط", "Medium")}</option>
                 <option value="large">{bi(lang, "كبير", "Large")}</option>
@@ -306,8 +306,8 @@ export function ClinicHub({ lang, user }: { lang: AppLang; user?: { id: string }
               )}
             </div>
             <div className="flex gap-3 text-xs">
-              <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
-              <select value={lifestyle} onChange={(e) => setLifestyle(e.target.value as never)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <input aria-label={bi(lang, "تاريخ ميلاد الكلب", "Dog birth date")} type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
+              <select aria-label={bi(lang, "نمط التعرض", "Lifestyle exposure level")} value={lifestyle} onChange={(e) => setLifestyle(e.target.value as never)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                 <option value="standard">{bi(lang, "منزلي قياسي", "Standard Indoor")}</option>
                 <option value="high_exposure">{bi(lang, "حدائق وفندقة ومخالطة", "High Exposure / Social")}</option>
               </select>

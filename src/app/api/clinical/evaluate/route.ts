@@ -5,9 +5,15 @@ import {
   predictPuppyAdultWeight,
   generateAaha2024Schedule
 } from "@/modules/clinical/calculators";
+import { checkRateLimit } from "@/modules/security/rateLimit";
 
 export async function POST(req: Request) {
   try {
+    const ipKey = req.headers.get("x-forwarded-for") || "local-clinic";
+    const rate = checkRateLimit(`clinical:${ipKey}`, 120, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+    }
     const body = await req.json();
     const { action, payload } = body as { action: string; payload: unknown };
 

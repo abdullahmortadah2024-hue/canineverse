@@ -129,18 +129,24 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
         <div className="space-y-5">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <label htmlFor="breed-search-input" className="sr-only">
+                {bi(lang, "ابحث في السلالات", "Search dog breeds")}
+              </label>
+              <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
               <input
-                type="text"
+                id="breed-search-input"
+                type="search"
+                autoComplete="off"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={bi(lang, "ابحث بالاسم أو الفحوص الوراثية...", "Search breed name or genetic screening...")}
+                placeholder={bi(lang, "ابحث بالاسم أو الفحوص الوراثية…", "Search breed name or genetic screening…")}
                 className="w-full ps-10 pe-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
               />
             </div>
             <select
               value={recognitionFilter}
               onChange={(e) => setRecognitionFilter(e.target.value)}
+              aria-label={bi(lang, "تصفية حسب التصنيف الرسمي", "Filter by official classification")}
               className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
             >
               <option value="all">{bi(lang, "كل التصنيفات", "All Classifications")}</option>
@@ -151,14 +157,24 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {filtered.map((b) => (
-              <div
+            {filtered.map((b, idx) => (
+              <button
                 key={b.id}
+                type="button"
                 onClick={() => setSelected(b)}
-                className="cursor-pointer bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:-translate-y-1 transition-all flex flex-col"
+                className="text-start cursor-pointer bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:-translate-y-1 hover:shadow-md transition-[transform,box-shadow] flex flex-col w-full"
               >
-                <div className="relative h-44 bg-slate-100 dark:bg-slate-800">
-                  <img src={b.imageUrl} alt={bi(lang, b.nameAr, b.nameEn)} className="w-full h-full object-cover" />
+                <div className="relative h-44 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <img
+                    src={b.imageUrl}
+                    alt={bi(lang, b.nameAr, b.nameEn)}
+                    width={400}
+                    height={176}
+                    loading={idx < 4 ? "eager" : "lazy"}
+                    fetchPriority={idx < 4 ? "high" : "auto"}
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                   <span className="absolute top-3 end-3 px-2 py-0.5 rounded-md bg-white/95 text-slate-900 text-[10px] font-bold">
                     {recognitionBadge(b)}
@@ -168,14 +184,14 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
                     <p className="text-[10px] text-amber-200">{bi(lang, b.groupAr, b.groupCode.toUpperCase())}</p>
                   </div>
                 </div>
-                <div className="p-4 flex-1 flex flex-col justify-between text-xs space-y-3">
+                <div className="p-4 flex-1 w-full flex flex-col justify-between text-xs space-y-3">
                   <p className="text-slate-600 dark:text-slate-300 line-clamp-2">{bi(lang, b.descriptionAr, b.descriptionEn)}</p>
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
                     <span>{bi(lang, `تمرين ${b.exerciseMin}د/يوم`, `${b.exerciseMin} min/day`)}</span>
-                    <span className="text-amber-600 font-bold">{bi(lang, `تحمل الحر: ${b.ratings.heatTolerance}/10`, `Heat Tol: ${b.ratings.heatTolerance}/10`)}</span>
+                    <span className="text-amber-600 dark:text-amber-400 font-bold">{bi(lang, `تحمل الحر: ${b.ratings.heatTolerance}/10`, `Heat Tol: ${b.ratings.heatTolerance}/10`)}</span>
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -186,27 +202,27 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
             <h3 className="text-base font-black">{bi(lang, "معايير الاختيار", "Lifestyle Criteria")}</h3>
             <div>
-              <label className="block font-bold mb-1">{bi(lang, "السكن:", "Home Type:")}</label>
-              <select value={space} onChange={(e) => setSpace(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <label htmlFor="wiz-space" className="block font-bold mb-1">{bi(lang, "السكن:", "Home Type:")}</label>
+              <select id="wiz-space" value={space} onChange={(e) => setSpace(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
                 <option value="apartment">{bi(lang, "شقة سكنية", "Apartment")}</option>
                 <option value="house">{bi(lang, "منزل متوسط", "Mid-size House")}</option>
                 <option value="yard">{bi(lang, "فيلا بحديقة", "House with Fenced Yard")}</option>
               </select>
             </div>
             <div>
-              <label className="block font-bold mb-1">{bi(lang, "المناخ:", "Climate:")}</label>
-              <select value={climate} onChange={(e) => setClimate(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
-                <option value="hot">{bi(lang, "حار (الخليج ومصر)", "Hot Climate")}</option>
+              <label htmlFor="wiz-climate" className="block font-bold mb-1">{bi(lang, "المناخ:", "Climate:")}</label>
+              <select id="wiz-climate" value={climate} onChange={(e) => setClimate(e.target.value as never)} className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                <option value="hot">{bi(lang, "حار (الخليج واليمن ومصر)", "Hot Climate")}</option>
                 <option value="moderate">{bi(lang, "معتدل", "Moderate")}</option>
                 <option value="cold">{bi(lang, "بارد", "Cold")}</option>
               </select>
             </div>
             <div>
-              <div className="flex justify-between font-bold mb-1">
+              <label htmlFor="wiz-exercise" className="flex justify-between font-bold mb-1">
                 <span>{bi(lang, "التمرين اليومي:", "Daily Exercise:")}</span>
-                <span className="text-amber-600">{exerciseMinutes} {bi(lang, "دقيقة", "min")}</span>
-              </div>
-              <input type="range" min={20} max={120} step={10} value={exerciseMinutes} onChange={(e) => setExerciseMinutes(Number(e.target.value))} className="w-full accent-amber-500" />
+                <span className="text-amber-600 tabular-nums">{exerciseMinutes} {bi(lang, "دقيقة", "min")}</span>
+              </label>
+              <input id="wiz-exercise" type="range" min={20} max={120} step={10} value={exerciseMinutes} onChange={(e) => setExerciseMinutes(Number(e.target.value))} className="w-full accent-amber-500" />
             </div>
             <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={firstTime} onChange={(e) => setFirstTime(e.target.checked)} className="accent-amber-500" /> {bi(lang, "مربي مبتدئ", "First-time owner")}</label>
             <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={kids} onChange={(e) => setKids(e.target.checked)} className="accent-amber-500" /> {bi(lang, "وجود أطفال", "Kids at home")}</label>
@@ -214,14 +230,14 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
             <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={guardPriority} onChange={(e) => setGuardPriority(e.target.checked)} className="accent-amber-500" /> {bi(lang, "أولوية حراسة", "Guarding priority")}</label>
           </div>
 
-          <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {matches.map((m, idx) => (
               <div key={m.breed.id} className={`bg-white dark:bg-slate-900 rounded-2xl p-4 border ${idx === 0 ? "border-amber-500 ring-2 ring-amber-500/20" : "border-slate-200 dark:border-slate-800"} flex gap-3.5 items-center`}>
-                <img src={m.breed.imageUrl} alt={bi(lang, m.breed.nameAr, m.breed.nameEn)} className="w-20 h-20 rounded-2xl object-cover shrink-0" />
+                <img src={m.breed.imageUrl} alt={bi(lang, m.breed.nameAr, m.breed.nameEn)} width={80} height={80} loading="lazy" decoding="async" className="w-20 h-20 rounded-2xl object-cover shrink-0" />
                 <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h4 className="text-sm font-black truncate">{bi(lang, m.breed.nameAr, m.breed.nameEn)}</h4>
-                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-black">{m.matchPct}%</span>
+                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-black tabular-nums">{m.matchPct}%</span>
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">{bi(lang, m.explanationAr, m.explanationEn || m.explanationAr)}</p>
                 </div>
@@ -234,10 +250,10 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
       {subTab === "compare" && breedA && breedB && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <select value={compA} onChange={(e) => setCompA(e.target.value)} className="p-2.5 rounded-xl border border-amber-300 bg-amber-50/50 dark:bg-slate-800 text-sm font-bold">
+            <select aria-label={bi(lang, "السلالة الأولى للمقارنة", "First breed to compare")} value={compA} onChange={(e) => setCompA(e.target.value)} className="p-2.5 rounded-xl border border-amber-300 bg-amber-50/50 dark:bg-slate-800 text-sm font-bold">
               {breeds.map((b) => <option key={b.id} value={b.id}>{bi(lang, b.nameAr, b.nameEn)}</option>)}
             </select>
-            <select value={compB} onChange={(e) => setCompB(e.target.value)} className="p-2.5 rounded-xl border border-sky-300 bg-sky-50/50 dark:bg-slate-800 text-sm font-bold">
+            <select aria-label={bi(lang, "السلالة الثانية للمقارنة", "Second breed to compare")} value={compB} onChange={(e) => setCompB(e.target.value)} className="p-2.5 rounded-xl border border-sky-300 bg-sky-50/50 dark:bg-slate-800 text-sm font-bold">
               {breeds.map((b) => <option key={b.id} value={b.id}>{bi(lang, b.nameAr, b.nameEn)}</option>)}
             </select>
           </div>
@@ -246,14 +262,27 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
       )}
 
       {selected && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="breed-modal-title"
+          onKeyDown={(e) => { if (e.key === "Escape") setSelected(null); }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overscroll-contain"
+        >
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-xl font-black">{bi(lang, `${selected.nameAr} (${selected.nameEn})`, selected.nameEn)}</h3>
-                <p className="text-xs text-amber-600 font-bold">{recognitionBadge(selected)} · {bi(lang, selected.originAr, selected.originEn)}</p>
+                <h3 id="breed-modal-title" className="text-xl font-black">{bi(lang, `${selected.nameAr} (${selected.nameEn})`, selected.nameEn)}</h3>
+                <p className="text-xs text-amber-600 dark:text-amber-400 font-bold">{recognitionBadge(selected)} · {bi(lang, selected.originAr, selected.originEn)}</p>
               </div>
-              <button onClick={() => setSelected(null)} className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800"><X className="w-4 h-4" /></button>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label={bi(lang, "إغلاق تفاصيل السلالة", "Close breed details")}
+                className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{bi(lang, selected.descriptionAr, selected.descriptionEn)}</p>
             {lang === "ar" && (

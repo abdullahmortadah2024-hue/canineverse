@@ -26,7 +26,15 @@ export async function GET() {
       ...attr
     };
   });
-  return NextResponse.json({ breeds: parsed });
+  return NextResponse.json(
+    { breeds: parsed },
+    {
+      headers: {
+        "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+        "Netlify-CDN-Cache-Control": "public, durable, max-age=300, stale-while-revalidate=600"
+      }
+    }
+  );
 }
 
 const WizardSchema = z.object({
