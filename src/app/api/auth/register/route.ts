@@ -11,7 +11,8 @@ import { checkRateLimit } from "@/modules/security/rateLimit";
 const RegisterSchema = z.object({
   name: z.string().min(2).max(80),
   email: z.string().email(),
-  password: z.string().min(8).max(100)
+  password: z.string().min(8).max(100),
+  countryCode: z.enum(["GLOBAL", "YE", "SA", "AE", "EG", "US", "UK"]).optional()
 });
 
 export async function POST(req: Request) {
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
       passwordHash,
       role: "user",
       subscriptionTier: "free",
+      countryCode: parsed.data.countryCode || "GLOBAL",
       preferredLang: "ar",
       preferredTheme: "light",
       createdAt: now

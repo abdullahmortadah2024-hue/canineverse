@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "Canineverse",
     type: "website",
-    locale: "ar_YE",
+    locale: "ar",
     images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: "Canineverse" }]
   },
   twitter: {

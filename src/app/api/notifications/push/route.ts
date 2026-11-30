@@ -18,7 +18,7 @@ const SubscribeSchema = z.object({
 function getVapidConfig() {
   const publicKey = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "").replace(/^"|"$/g, "").trim();
   const privateKey = (process.env.VAPID_PRIVATE_KEY || "").replace(/^"|"$/g, "").trim();
-  const subject = (process.env.VAPID_SUBJECT || "mailto:support@canineverse.netlify.app").replace(/^"|"$/g, "").trim();
+  const subject = (process.env.VAPID_SUBJECT || `${getPublicSiteUrl()}/contact`).replace(/^"|"$/g, "").trim();
   if (!publicKey || !privateKey) return null;
   webpush.setVapidDetails(subject, publicKey, privateKey);
   return { publicKey, privateKey, subject };

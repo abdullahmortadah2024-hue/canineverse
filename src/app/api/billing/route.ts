@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -6,62 +7,37 @@ import { users, invoices, auditLogs } from "@/db/schema";
 import { ensureDatabaseSeeded } from "@/db/seed";
 import { getSession } from "@/modules/auth/session";
 import { COUNTRY_PROFILES, type CountryCode } from "@/modules/i18n/localization";
+import {
+  POLYGON_CHAIN_ID,
+  USDT_POLYGON_CONTRACT,
+  USDT_POLYGON_DEPOSIT_ADDRESS,
+  verifyPolygonUsdtTransfer
+} from "@/modules/payments/usdtPolygon";
+import { checkRateLimit } from "@/modules/security/rateLimit";
 
-const SUBSCRIPTION_PLANS = [
+const FREE_PLATFORM_PLAN = [
   {
     id: "free" as const,
-    nameAr: "الخطة المجانية",
-    nameEn: "Free Safety Plan",
+    nameAr: "الوصول الكامل المجاني للأبد",
+    nameEn: "100% Free Full Access Forever",
     priceUsd: 0,
     featuresAr: [
-      "فاحص السمّية والطوارئ السريري (مجاني 100% دائماً)",
-      "موسوعة السلالات وخريطة Canineverse World",
-      "جواز رقمي لكلب واحد"
+      "جميع حاسبات الطوارئ والسمّية والتطعيمات (AAHA 2024) مجانية بالكامل",
+      "التوأم الرقمي لعدد غير محدود من الكلاب وروابط الطبيب المؤقتة 48 ساعة",
+      "موسوعة السلالات الموثقة، الماسح، التحديات، المسابقات، وخريطة العالم"
     ],
     featuresEn: [
-      "Clinical Toxicity & ER Triage (100% Free Forever)",
-      "Verified Breeds Registry & Canineverse World Map",
-      "Digital Passport & QR for 1 Dog"
-    ]
-  },
-  {
-    id: "plus" as const,
-    nameAr: "خطة بلس للعناية",
-    nameEn: "Canineverse Plus",
-    priceUsd: 5,
-    featuresAr: [
-      "توأم رقمي متكامل حتى 3 كلاب",
-      "مشاركة السجل الطبي بالرابط المؤقت للطبيب",
-      "قصص Dog Story Universe ومسابقات البطولة"
-    ],
-    featuresEn: [
-      "Full Digital Twin & Intelligence Lab up to 3 Dogs",
-      "48h Temporary Vet Medical Validation Links",
-      "Dog Story Universe & Seasonal Championships"
-    ]
-  },
-  {
-    id: "pro" as const,
-    nameAr: "خطة برو العالمية",
-    nameEn: "Canineverse Pro",
-    priceUsd: 12,
-    featuresAr: [
-      "عدد غير محدود من ملفات الكلاب والتوأم الرقمي",
-      "محرك توصيات شخصي وأولوية التوثيق والمراجعة",
-      "تصدير الفواتير وتذكيرات ذكية غير محدودة"
-    ],
-    featuresEn: [
-      "Unlimited Dog Profiles, Experiments & Digital Twins",
-      "Ethical Recommendation Engine & Priority Verification",
-      "Unlimited Invoices & Smart Preventive Reminders"
+      "All Clinical Toxicity, ER Triage & AAHA Vaccine Reminders 100% Free Forever",
+      "Unlimited Digital Twin Dog Profiles, Baseline Logs & 48h Vet Share Links",
+      "Verified Breeds Registry, Scanner Studio, Championships & World Map"
     ]
   }
 ];
 
 function computeLocalAmount(priceUsd: number, country: CountryCode): { currencyCode: string; localAmount: number } {
-  const prof = COUNTRY_PROFILES[country] || COUNTRY_PROFILES.SA;
+  const prof = COUNTRY_PROFILES[country] || COUNTRY_PROFILES.GLOBAL;
   if (prof.currencyCode === "USD") {
-    return { currencyCode: "USD", localAmount: priceUsd };
+    return { currencyCode: "USD", localAmount: Math.round(priceUsd * 100) / 100 };
   }
   const sarEquivalent = priceUsd * 3.75;
   const localAmount = Math.round(sarEquivalent * prof.rateFromSar * 100) / 100;
@@ -71,16 +47,29 @@ function computeLocalAmount(priceUsd: number, country: CountryCode): { currencyC
 export async function GET() {
   await ensureDatabaseSeeded();
   const session = await getSession();
-  const billingProviderMode = process.env.STRIPE_SECRET_KEY ? "stripe_live" : "local_ledger_mode";
+  const billingProviderMode = "free_platform_voluntary_usdt_pol";
+  const usdtSupport = {
+    address: USDT_POLYGON_DEPOSIT_ADDRESS,
+    networkAr: "Polygon POS (POL / Chain ID 137)",
+    networkEn: "Polygon POS (POL / Chain ID 137)",
+    token: "USDT (ERC-20)",
+    contract: USDT_POLYGON_CONTRACT,
+    chainId: POLYGON_CHAIN_ID,
+    nonRefundable: true
+  };
 
   if (!session) {
-    return NextResponse.json({
-      plans: SUBSCRIPTION_PLANS,
-      subscriptionTier: "free",
-      countryCode: "SA",
-      invoices: [],
-      billingProviderMode
-    });
+    return NextResponse.json(
+      {
+        plans: FREE_PLATFORM_PLAN,
+        subscriptionTier: "free",
+        countryCode: "GLOBAL",
+        invoices: [],
+        billingProviderMode,
+        usdtSupport
+      },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   }
 
   const [user] = await db
@@ -96,31 +85,51 @@ export async function GET() {
     .orderBy(desc(invoices.createdAt))
     .limit(20);
 
-  return NextResponse.json({
-    plans: SUBSCRIPTION_PLANS,
-    subscriptionTier: user?.subscriptionTier || "free",
-    countryCode: user?.countryCode || "SA",
-    invoices: userInvoices,
-    billingProviderMode
-  });
+  return NextResponse.json(
+    {
+      plans: FREE_PLATFORM_PLAN,
+      subscriptionTier: "free",
+      countryCode: user?.countryCode || "GLOBAL",
+      invoices: userInvoices,
+      billingProviderMode,
+      usdtSupport
+    },
+    { headers: { "Cache-Control": "private, no-store" } }
+  );
 }
 
-const SubscribeSchema = z.object({
-  planId: z.enum(["free", "plus", "pro"]),
-  countryCode: z.enum(["YE", "SA", "AE", "EG", "US", "UK"]).optional()
-});
+const ActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("claim_free"),
+    countryCode: z.enum(["GLOBAL", "YE", "SA", "AE", "EG", "US", "UK"]).optional()
+  }),
+  z.object({
+    action: z.literal("record_usdt_support"),
+    txHash: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
+    declaredUsdt: z.number().min(0.5).max(100000).optional(),
+    countryCode: z.enum(["GLOBAL", "YE", "SA", "AE", "EG", "US", "UK"]).optional()
+  })
+]);
 
 export async function POST(req: Request) {
   await ensureDatabaseSeeded();
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ error: "يجب تسجيل الدخول لإدارة الاشتراك والفواتير." }, { status: 401 });
+    return NextResponse.json({ error: "يرجى تسجيل الدخول لتسجيل مرجع الدعم الطوعي." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit(`billing:${session.userId}`, 10, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json({ error: "طلبات متكررة؛ انتظر دقيقة ثم حاول مجدداً." }, { status: 429 });
   }
 
   const body = await req.json();
-  const parsed = SubscribeSchema.safeParse(body);
+  const parsed = ActionSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "بيانات الاشتراك غير صالحة." }, { status: 400 });
+    return NextResponse.json(
+      { error: "بيانات الطلب غير صالحة. تأكد من إدخال معرف معاملة Polygon صحيح يبدأ بـ 0x." },
+      { status: 400 }
+    );
   }
 
   const [userRow] = await db.select().from(users).where(eq(users.id, session.userId)).limit(1);
@@ -128,82 +137,54 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "المستخدم غير موجود." }, { status: 404 });
   }
 
-  const plan = SUBSCRIPTION_PLANS.find((p) => p.id === parsed.data.planId)!;
-  const activeCountry = (parsed.data.countryCode || userRow.countryCode || "SA") as CountryCode;
-  const { currencyCode, localAmount } = computeLocalAmount(plan.priceUsd, activeCountry);
+  const activeCountry = (parsed.data.countryCode || userRow.countryCode || "GLOBAL") as CountryCode;
   const now = new Date().toISOString();
-  const invoiceId = `inv-${crypto.randomUUID()}`;
-  const invoiceCode = `INV-${now.slice(0, 7).replace("-", "")}-${Math.floor(1000 + Math.random() * 9000)}`;
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
 
-  if (stripeKey && plan.priceUsd > 0) {
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
-    const form = new URLSearchParams({
-      mode: "payment",
-      success_url: `${appUrl}/?billing=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/?billing=cancelled`,
-      "line_items[0][price_data][currency]": "usd",
-      "line_items[0][price_data][product_data][name]": `Canineverse ${plan.nameEn}`,
-      "line_items[0][price_data][unit_amount]": String(Math.round(plan.priceUsd * 100)),
-      "line_items[0][quantity]": "1",
-      "metadata[invoiceId]": invoiceId,
-      "metadata[userId]": session.userId,
-      "metadata[planId]": plan.id
-    });
-
-    const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${stripeKey}`,
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: form.toString()
-    });
-    const stripeJson = await stripeRes.json();
-    if (!stripeRes.ok || !stripeJson.url) {
-      return NextResponse.json({ error: stripeJson?.error?.message || "Stripe checkout failed" }, { status: 502 });
-    }
-
-    await db.insert(invoices).values({
-      id: invoiceId,
-      invoiceCode,
-      userId: session.userId,
-      planId: plan.id,
-      amountUsd: plan.priceUsd,
-      currencyCode,
-      localAmount,
-      status: "pending",
-      refundReason: null,
-      createdAt: now
-    });
-
+  if (parsed.data.action === "claim_free") {
     return NextResponse.json({
       ok: true,
-      billingProviderMode: "stripe_checkout",
-      checkoutUrl: stripeJson.url,
-      sessionId: stripeJson.id
+      subscriptionTier: "free",
+      message: "كل مزايا Canineverse مفعّلة لك مجاناً بالكامل دون اشتراك مدفوع."
     });
   }
 
-  await db.transaction(async (tx) => {
-    await tx
-      .update(users)
-      .set({
-        subscriptionTier: plan.id,
-        ...(parsed.data.countryCode ? { countryCode: parsed.data.countryCode } : {})
-      })
-      .where(eq(users.id, session.userId));
+  const txHashLower = parsed.data.txHash.trim().toLowerCase();
+  const shortRef = `USDT-${txHashLower.slice(2, 14).toUpperCase()}`;
 
+  const existingDuplicate = await db
+    .select({ id: invoices.id })
+    .from(invoices)
+    .where(eq(invoices.invoiceCode, shortRef))
+    .limit(1);
+
+  if (existingDuplicate.length > 0) {
+    return NextResponse.json({ error: "معرّف هذه المعاملة مسجّل مسبقاً." }, { status: 409 });
+  }
+
+  const chainCheck = await verifyPolygonUsdtTransfer(txHashLower);
+  if (!chainCheck.validFormat || (!chainCheck.verifiedOnChain && !chainCheck.pendingConfirmation)) {
+    return NextResponse.json(
+      { error: chainCheck.reason || "تعذر قبول معاملة الدعم الطوعي على شبكة Polygon." },
+      { status: 400 }
+    );
+  }
+
+  const recordedUsd = chainCheck.amountUsdt ?? parsed.data.declaredUsdt ?? 0;
+  const { currencyCode, localAmount } = computeLocalAmount(recordedUsd, activeCountry);
+  const invoiceId = `inv-${crypto.randomUUID()}`;
+  const status = chainCheck.verifiedOnChain ? ("paid" as const) : ("pending" as const);
+
+  await db.transaction(async (tx) => {
     await tx.insert(invoices).values({
       id: invoiceId,
-      invoiceCode,
+      invoiceCode: shortRef,
       userId: session.userId,
-      planId: plan.id,
-      amountUsd: plan.priceUsd,
+      planId: "support",
+      amountUsd: recordedUsd,
       currencyCode,
       localAmount,
-      status: "paid",
-      refundReason: null,
+      status,
+      refundReason: `Voluntary Polygon USDT TX: ${txHashLower}`,
       createdAt: now
     });
 
@@ -211,69 +192,26 @@ export async function POST(req: Request) {
       id: `aud-${crypto.randomUUID()}`,
       actorUserId: session.userId,
       actorRole: session.role,
-      action: "SUBSCRIPTION_UPDATED",
+      action: "VOLUNTARY_USDT_POL_SUPPORT_LOGGED",
       targetType: "invoice",
       targetId: invoiceId,
-      detailsJson: JSON.stringify({ planId: plan.id, invoiceCode, currencyCode, localAmount }),
+      detailsJson: JSON.stringify({
+        txHash: txHashLower,
+        verifiedOnChain: chainCheck.verifiedOnChain,
+        blockNumber: chainCheck.blockNumber,
+        amountUsdt: recordedUsd
+      }),
       createdAt: now
     });
   });
 
   const [createdInvoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
-  return NextResponse.json({ ok: true, subscriptionTier: plan.id, invoice: createdInvoice }, { status: 201 });
-}
-
-const RefundSchema = z.object({
-  invoiceId: z.string().min(1),
-  refundReason: z.string().min(3).max(200)
-});
-
-export async function PATCH(req: Request) {
-  await ensureDatabaseSeeded();
-  const session = await getSession();
-  if (!session) {
-    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
-  }
-
-  const body = await req.json();
-  const parsed = RefundSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "أدخل سبب استرداد واضح (3 أحرف على الأقل)." }, { status: 400 });
-  }
-
-  const [inv] = await db.select().from(invoices).where(eq(invoices.id, parsed.data.invoiceId)).limit(1);
-  if (!inv) {
-    return NextResponse.json({ error: "الفاتورة غير موجودة." }, { status: 404 });
-  }
-  if (inv.userId !== session.userId && session.role !== "admin") {
-    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
-  }
-  if (inv.status !== "paid") {
-    return NextResponse.json({ error: "لا يمكن استرداد فاتورة مستردة أو غير مدفوعة." }, { status: 400 });
-  }
-
-  const now = new Date().toISOString();
-  await db.transaction(async (tx) => {
-    await tx
-      .update(invoices)
-      .set({ status: "refunded", refundReason: parsed.data.refundReason.trim() })
-      .where(eq(invoices.id, inv.id));
-
-    if (inv.planId === "plus" || inv.planId === "pro") {
-      await tx.update(users).set({ subscriptionTier: "free" }).where(eq(users.id, inv.userId));
-    }
-
-    await tx.insert(auditLogs).values({
-      id: `aud-${crypto.randomUUID()}`,
-      actorUserId: session.userId,
-      actorRole: session.role,
-      action: "INVOICE_REFUNDED",
-      targetType: "invoice",
-      targetId: inv.id,
-      detailsJson: JSON.stringify({ invoiceCode: inv.invoiceCode, reason: parsed.data.refundReason.trim() }),
-      createdAt: now
-    });
-  });
-
-  return NextResponse.json({ ok: true, downgradedToFree: inv.planId === "plus" || inv.planId === "pro" });
+  return NextResponse.json(
+    {
+      ok: true,
+      verifiedOnChain: chainCheck.verifiedOnChain,
+      invoice: createdInvoice
+    },
+    { status: 201 }
+  );
 }

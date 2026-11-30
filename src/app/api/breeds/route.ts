@@ -16,13 +16,20 @@ export async function GET() {
     const attr = getBreedAttribution(r.id, seed?.nameEn || r.nameEn, sources);
     return {
       ...r,
+      nameAr: seed?.nameAr || r.nameAr,
+      nameEn: seed?.nameEn || r.nameEn,
+      groupAr: seed?.groupAr || r.groupAr,
+      descriptionAr: seed?.descriptionAr || r.descriptionAr,
+      descriptionEn: seed?.descriptionEn || r.descriptionEn,
+      careTipAr: seed?.careTipAr || r.careTipAr,
+      healthTestsAr: seed?.healthTestsAr || r.healthTestsAr,
       apiSlug: seed?.apiSlug || r.apiSlug,
       recognitionStatus: seed?.recognitionStatus || r.recognitionStatus,
       imageUrl: seed?.imageUrl || r.imageUrl,
       lastReviewedAt: seed?.lastReviewedAt || r.lastReviewedAt,
       sources,
-      ratings: JSON.parse(r.ratingsJson),
-      compatible: JSON.parse(r.compatibleJson),
+      ratings: seed?.ratings || JSON.parse(r.ratingsJson),
+      compatible: seed?.compatible || JSON.parse(r.compatibleJson),
       ...attr
     };
   });

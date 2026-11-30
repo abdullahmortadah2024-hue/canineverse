@@ -35,12 +35,12 @@ export default async function TermsPage() {
           </section>
 
           <section className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-            <h2 className="text-base font-black">{bi(lang, "2. التبني، السوق، والسلامة المجتمعية", "2. Ethical Adoption, Services & Safety")}</h2>
+            <h2 className="text-base font-black">{bi(lang, "2. التبني، معاينة السوق، والسلامة المجتمعية", "2. Ethical Adoption, Preview Listings & Voluntary Support")}</h2>
             <p className="text-slate-600 dark:text-slate-300">
               {bi(
                 lang,
-                "يُمنع استخدام المنصة في الاتجار غير المشروع بالحيوانات أو نشر تقييمات وهمية أو بيانات اتصال احتيالية. تخضع البلاغات للمراجعة الإدارية وفق قواعد الرفق بالحيوان.",
-                "Illegal animal sales, fraudulent adoption listings, fake reviews, and abusive content are strictly prohibited and subject to removal under platform moderation."
+                "جميع ميزات المنصة مجانية 100% دون اشتراكات مدفوعة؛ وتُعرض قوائم العيادات والمتجر والملاجئ حالياً كمعاينة اختبارية (Sandbox Preview) دون تحصيل مالي أو التزام تعاقدي. ويُمنع الاتجار غير المشروع بالحيوانات أو نشر بلاغات مضللة، كما أن أي دعم طوعي بـ USDT (شبكة Polygon/POL) اختياري تماماً وغير قابل للاسترداد بعد تأكيده على السلسلة.",
+                "All Canineverse tools are 100% free without paid paywalls, and market clinic/store/shelter cards currently serve as non-billing Sandbox Previews. Illegal animal sales and fraudulent posts are prohibited, and optional voluntary USDT (Polygon/POL) transfers are non-refundable once confirmed on-chain."
               )}
             </p>
           </section>

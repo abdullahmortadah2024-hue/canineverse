@@ -1,11 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarCheck, ShoppingBag, HeartHandshake, Users, ThumbsUp, ShieldCheck, MapPin, X, Flag, CreditCard, RotateCcw, Award } from "lucide-react";
+import { CalendarCheck, ShoppingBag, HeartHandshake, Users, ThumbsUp, ShieldCheck, MapPin, X, Flag, CreditCard, Award, Copy, Check, Wallet } from "lucide-react";
 import type { AuthUser } from "./AuthModal";
 import { CanineWorldMap, type MapMarkerItem } from "./CanineWorldMap";
 import { bi, COUNTRY_PROFILES, formatLocalizedPrice, type AppLang, type CountryCode } from "@/modules/i18n/localization";
-import { BADGE_LABELS, type TrustBadgeType } from "@/modules/trust/badges";
+import {
+  BADGE_LABELS,
+  SAMPLE_PREVIEW_PROVIDER_IDS,
+  SAMPLE_PREVIEW_TRUST_IDS,
+  SAMPLE_PREVIEW_PRODUCT_IDS,
+  type TrustBadgeType
+} from "@/modules/trust/badges";
+import { USDT_POLYGON_DEPOSIT_ADDRESS } from "@/modules/payments/usdtPolygon";
 
 const DOG_FRIENDLY_PLACES = [
   {
@@ -169,7 +176,7 @@ interface TrustBadgeItem {
 }
 
 interface BillingPlan {
-  id: "free" | "plus" | "pro";
+  id: "free";
   nameAr: string;
   nameEn: string;
   priceUsd: number;
@@ -192,7 +199,7 @@ interface InvoiceItem {
 export function MarketplaceAndCommunityHub({
   user,
   lang = "ar",
-  country = "SA",
+  country = "GLOBAL",
   onOpenAuth
 }: {
   user: AuthUser | null;
@@ -206,7 +213,11 @@ export function MarketplaceAndCommunityHub({
   const [billingPlans, setBillingPlans] = useState<BillingPlan[]>([]);
   const [subscriptionTier, setSubscriptionTier] = useState<string>("free");
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
-  const [billingMode, setBillingMode] = useState<string>("local_ledger_mode");
+  const [billingMode, setBillingMode] = useState<string>("free_platform_voluntary_usdt_pol");
+  const [usdtAddress, setUsdtAddress] = useState<string>(USDT_POLYGON_DEPOSIT_ADDRESS);
+  const [walletCopied, setWalletCopied] = useState(false);
+  const [txHashInput, setTxHashInput] = useState("");
+  const [txSubmitting, setTxSubmitting] = useState(false);
 
   const [providers, setProviders] = useState<Array<{ id: string; nameAr: string; roleAr: string; cityAr: string; pricePerUnit: number; unitAr: string; verificationStatus: string; licenseRef: string | null; bioAr: string; badges: string[] }>>([]);
   const [bookings, setBookings] = useState<Array<{ id: string; providerId: string; appointmentDate: string; qty: number; totalPrice: number; notes: string; status: string }>>([]);
@@ -238,7 +249,7 @@ export function MarketplaceAndCommunityHub({
   const [reportDetails, setReportDetails] = useState("");
 
   const [feedback, setFeedback] = useState<string | null>(null);
-  const countryProfile = COUNTRY_PROFILES[country] || COUNTRY_PROFILES.SA;
+  const countryProfile = COUNTRY_PROFILES[country] || COUNTRY_PROFILES.GLOBAL;
 
   async function refreshAll() {
     const [bRes, oRes, aRes, cRes, tRes, bilRes] = await Promise.all([
@@ -259,7 +270,8 @@ export function MarketplaceAndCommunityHub({
     setBillingPlans(bilRes.plans || []);
     setSubscriptionTier(bilRes.subscriptionTier || "free");
     setInvoices(bilRes.invoices || []);
-    setBillingMode(bilRes.billingProviderMode || "local_ledger_mode");
+    setBillingMode(bilRes.billingProviderMode || "free_platform_voluntary_usdt_pol");
+    if (bilRes.usdtSupport?.address) setUsdtAddress(bilRes.usdtSupport.address);
   }
 
   useEffect(() => {
@@ -377,46 +389,48 @@ export function MarketplaceAndCommunityHub({
     );
   }
 
-  async function subscribePlan(planId: "free" | "plus" | "pro") {
+  async function copyUsdtWallet() {
+    try {
+      await navigator.clipboard.writeText(usdtAddress);
+      setWalletCopied(true);
+      setTimeout(() => setWalletCopied(false), 2500);
+    } catch {
+      setFeedback(usdtAddress);
+    }
+  }
+
+  async function submitUsdtSupport(e: React.FormEvent) {
+    e.preventDefault();
     if (!user) { onOpenAuth(); return; }
+    setTxSubmitting(true);
     const res = await fetch("/api/billing", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ planId, countryCode: country })
-    });
-    const j = await res.json();
-    if (!res.ok) { setFeedback(j.error); return; }
-    if (j.checkoutUrl) {
-      window.location.href = j.checkoutUrl;
-      return;
-    }
-    setFeedback(
-      bi(
-        lang,
-        `تم تفعيل باقة ${planId.toUpperCase()} وإصدار الفاتورة ${j.invoice?.invoiceCode}`,
-        `${planId.toUpperCase()} plan activated — invoice ${j.invoice?.invoiceCode} issued.`
-      )
-    );
-    refreshAll();
-  }
-
-  async function requestRefund(invoiceId: string) {
-    const res = await fetch("/api/billing", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        invoiceId,
-        refundReason: bi(lang, "طلب استرداد من صفحة الفواتير", "Self-service refund request from Billing console")
+        action: "record_usdt_support",
+        txHash: txHashInput.trim(),
+        countryCode: country
       })
     });
     const j = await res.json();
-    if (!res.ok) { setFeedback(j.error); return; }
+    setTxSubmitting(false);
+    if (!res.ok) {
+      setFeedback(j.error);
+      return;
+    }
+    setTxHashInput("");
     setFeedback(
-      bi(
-        lang,
-        "تم تنفيذ الاسترداد في قاعدة البيانات وتحديث حالة الفاتورة والباقة.",
-        "Refund processed in database; invoice and subscription tier updated."
-      )
+      j.verifiedOnChain
+        ? bi(
+            lang,
+            `شكراً لدعمك! تم التحقق من المعاملة على شبكة Polygon وتسجيل المرجع ${j.invoice?.invoiceCode}.`,
+            `Thank you! Verified on Polygon chain — recorded as ${j.invoice?.invoiceCode}.`
+          )
+        : bi(
+            lang,
+            `تم تسجيل معرف المعاملة (${j.invoice?.invoiceCode}) بانتظار تأكيد الشبكة/المراجعة الإدارية.`,
+            `Transaction hash recorded (${j.invoice?.invoiceCode}) pending network/manual confirmation.`
+          )
     );
     refreshAll();
   }
@@ -521,7 +535,7 @@ export function MarketplaceAndCommunityHub({
           <MapPin className="w-4 h-4" /><span>{bi(lang, "أماكن صديقة للكلاب", "Dog-Friendly Places")}</span>
         </button>
         <button onClick={() => setSubTab("billing")} className={`px-4 py-2 rounded-xl text-xs font-bold border flex items-center gap-2 ${subTab === "billing" ? "bg-amber-500 text-white border-amber-500" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"}`}>
-          <CreditCard className="w-4 h-4" /><span>{bi(lang, "الاشتراكات والفواتير", "Billing & Plans")} ({subscriptionTier.toUpperCase()})</span>
+          <CreditCard className="w-4 h-4" /><span>{bi(lang, "المجانية والدعم (USDT POL)", "100% Free & Support")}</span>
         </button>
       </div>
 
@@ -529,9 +543,22 @@ export function MarketplaceAndCommunityHub({
 
       {subTab === "services" && (
         <div className="space-y-6">
+          <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200">
+            <strong className="block font-black">
+              {bi(lang, "تنبيه شفافية السوق: بيانات معاينة تجريبية (Sample Preview Listings)", "Marketplace Transparency Notice: Sample Preview Listings Only")}
+            </strong>
+            <span>
+              {bi(
+                lang,
+                "العيادات ومقدمو الخدمات المعروضون أدناه نماذج توضيحية لاختبار واجهة المنصة (Sandbox) وليست جهات مرخصة مفعّلة للحجز الفعلي أو التحصيل المالي.",
+                "Listed clinics and providers below are illustrative sandbox previews for interface evaluation — not externally licensed clinics accepting real bookings or payments."
+              )}
+            </span>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {providers.map((p) => {
               const badge = getTrustForEntity(p.id);
+              const isSample = SAMPLE_PREVIEW_PROVIDER_IDS.has(p.id) || (badge ? SAMPLE_PREVIEW_TRUST_IDS.has(badge.id) : false);
               const enSeed = SEED_PROVIDER_EN[p.id];
               const pName = lang === "en" && enSeed ? enSeed.name : p.nameAr;
               const pRole = lang === "en" && enSeed ? enSeed.role : p.roleAr;
@@ -543,35 +570,47 @@ export function MarketplaceAndCommunityHub({
                   <div>
                     <div className="flex items-center justify-between text-[11px] mb-1 gap-1">
                       <span className="font-bold text-amber-600">{pRole} · {pCity}</span>
-                      <span className={`px-2 py-0.5 rounded font-bold flex items-center gap-1 ${badge || p.verificationStatus === "verified" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
-                        <ShieldCheck className="w-3 h-3" />
-                        {badge
-                          ? `${BADGE_LABELS[badge.badgeType][lang]} · ${badge.certificateRef}`
-                          : p.verificationStatus === "verified"
-                            ? bi(lang, "موثق إدارياً", "Admin Verified")
-                            : bi(lang, "قيد المراجعة", "Pending Review")}
+                      <span className={`px-2 py-0.5 rounded font-bold flex items-center gap-1 ${isSample ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200" : badge || p.verificationStatus === "verified" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>
+                        <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                        {isSample
+                          ? bi(lang, "معاينة تجريبية (Sample)", "Sample Preview")
+                          : badge
+                            ? `${BADGE_LABELS[badge.badgeType][lang]} · ${badge.certificateRef}`
+                            : p.verificationStatus === "verified"
+                              ? bi(lang, "موثق إدارياً", "Admin Verified")
+                              : bi(lang, "قيد المراجعة", "Pending Review")}
                       </span>
                     </div>
-                    {badge && (
-                      <p className="text-[10px] text-emerald-600 font-bold mb-1">
-                        {bi(lang, `صالح حتى ${badge.expiresAt} (${badge.issuerAuthority})`, `Valid until ${badge.expiresAt} (${badge.issuerAuthority})`)}
+                    {isSample ? (
+                      <p className="text-[10px] text-amber-700 dark:text-amber-300 font-bold mb-1">
+                        {bi(lang, "ملف معاينة توضيحي · غير مفعّل للدفع الفعلي", "Illustrative sandbox preview · No real charges")}
                       </p>
+                    ) : (
+                      badge && (
+                        <p className="text-[10px] text-emerald-600 font-bold mb-1">
+                          {bi(lang, `صالح حتى ${badge.expiresAt} (${badge.issuerAuthority})`, `Valid until ${badge.expiresAt} (${badge.issuerAuthority})`)}
+                        </p>
+                      )
                     )}
                     <h3 className="text-base font-black">{pName}</h3>
                     <p className="text-xs text-slate-500 mt-1">{pBio}</p>
                   </div>
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <strong className="text-sm font-black">{formatLocalizedPrice(p.pricePerUnit, country, lang)} / {pUnit}</strong>
+                    <div>
+                      <strong className="text-sm font-black">{formatLocalizedPrice(p.pricePerUnit, country, lang)} / {pUnit}</strong>
+                      <span className="block text-[10px] text-slate-400">{bi(lang, "تقدير معاينة (مجاني دون تحصيل)", "Preview estimate (no charge)")}</span>
+                    </div>
                     <div className="flex gap-1.5">
                       <button
+                        type="button"
                         onClick={() => setReportModal({ targetType: "provider", targetId: p.id, label: pName })}
                         className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-500"
                         title={bi(lang, "إبلاغ حماية", "Report safety concern")}
                       >
-                        <Flag className="w-3.5 h-3.5" />
+                        <Flag className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
-                      <button onClick={() => setBookProvId(p.id)} className="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">
-                        {bi(lang, "حجز", "Book")}
+                      <button type="button" onClick={() => setBookProvId(p.id)} className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+                        {isSample ? bi(lang, "تجربة حجز", "Demo Book") : bi(lang, "حجز", "Book")}
                       </button>
                     </div>
                   </div>
@@ -582,7 +621,7 @@ export function MarketplaceAndCommunityHub({
 
           {bookProvId && (
             <form onSubmit={submitBooking} className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-amber-400 space-y-3 text-xs">
-              <h4 className="font-black text-sm">{bi(lang, "تفاصيل الحجز (يحفظ الملاحظات في قاعدة البيانات)", "Booking Details (Persisted with Server Pricing)")}</h4>
+              <h4 className="font-black text-sm">{bi(lang, "تفاصيل حجز المعاينة التجريبي (Sandbox Demo — لا تحصيل)", "Sandbox Preview Booking Details (Demo Only — $0)")}</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input type="date" required value={bookDate} onChange={(e) => setBookDate(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
                 <input type="number" min={1} max={30} value={bookQty} onChange={(e) => setBookQty(Number(e.target.value))} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
@@ -611,40 +650,52 @@ export function MarketplaceAndCommunityHub({
 
       {subTab === "store" && (
         <div className="space-y-6">
-          {sellerBadge && (
-            <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-xs flex items-center justify-between">
-              <span className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                <Award className="w-4 h-4" />
-                {bi(lang, `شارة البائع الموثّق: ${sellerBadge.entityName} (${sellerBadge.certificateRef})`, `${BADGE_LABELS.verified_seller.en}: ${sellerBadge.entityName} (${sellerBadge.certificateRef})`)}
-              </span>
-              <span className="text-[11px] font-bold text-emerald-600">{bi(lang, `سارية حتى ${sellerBadge.expiresAt}`, `Valid until ${sellerBadge.expiresAt}`)}</span>
-            </div>
-          )}
+          <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
+              <Award className="w-4 h-4" aria-hidden="true" />
+              {bi(
+                lang,
+                "متجر معاينة تجريبي (Sample Store Preview) — الطلبات أدناه تحفظ نموذجاً اختبارياً دون شحن فعلي أو خصم مالي.",
+                "Sample Store Preview — Orders below log test previews only with zero shipping or real charges."
+              )}
+            </span>
+            {sellerBadge && !SAMPLE_PREVIEW_TRUST_IDS.has(sellerBadge.id) && (
+              <span className="text-[11px] font-bold text-emerald-700">{sellerBadge.entityName} ({sellerBadge.certificateRef})</span>
+            )}
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {products.map((p) => {
               const title = lang === "en" && p.nameEn ? p.nameEn : p.nameAr;
               const desc = lang === "en" && SEED_PRODUCT_DESC_EN[p.id] ? SEED_PRODUCT_DESC_EN[p.id] : p.descAr;
+              const isSampleProd = SAMPLE_PREVIEW_PRODUCT_IDS.has(p.id);
               return (
                 <div key={p.id} className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
                   <div>
                     <img src={p.imageUrl} alt={title} width={400} height={176} loading="lazy" decoding="async" className="h-44 w-full object-cover" />
                     <div className="p-4 space-y-1.5">
-                      <div className="flex justify-between text-xs font-bold"><span className="text-amber-600">{p.brand}</span><span>{bi(lang, "المخزون", "Stock")}: {p.stock}</span></div>
+                      <div className="flex justify-between text-xs font-bold">
+                        <span className="text-amber-600">{p.brand} {isSampleProd ? bi(lang, "· معاينة", "· Sample") : ""}</span>
+                        <span>{bi(lang, "المخزون", "Stock")}: {p.stock}</span>
+                      </div>
                       <h4 className="font-black text-sm">{title}</h4>
                       <p className="text-xs text-slate-500">{desc}</p>
                     </div>
                   </div>
                   <div className="p-4 pt-0 flex items-center justify-between">
-                    <strong className="text-base font-black">{formatLocalizedPrice(p.price, country, lang)}</strong>
+                    <div>
+                      <strong className="text-base font-black">{formatLocalizedPrice(p.price, country, lang)}</strong>
+                      <span className="block text-[10px] text-slate-400">{bi(lang, "سعر مرجعي (لا تحصيل)", "Reference only ($0 live)")}</span>
+                    </div>
                     <button
+                      type="button"
                       onClick={() => setCart((prev) => {
                         const ex = prev.find((i) => i.productId === p.id);
                         return ex ? prev.map((i) => i.productId === p.id ? { ...i, qty: i.qty + 1 } : i) : [...prev, { productId: p.id, qty: 1 }];
                       })}
                       className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"
                     >
-                      {bi(lang, "أضف للسلة", "Add to Cart")}
+                      {bi(lang, "أضف للمعاينة", "Add Preview Item")}
                     </button>
                   </div>
                 </div>
@@ -673,7 +724,7 @@ export function MarketplaceAndCommunityHub({
               </div>
               <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <input aria-label={bi(lang, "كود الخصم", "Discount coupon code")} type="text" autoComplete="off" placeholder={bi(lang, "كود الخصم (DOG10)", "Coupon code (DOG10)")} value={coupon} onChange={(e) => setCoupon(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-                <button onClick={checkoutOrder} className="px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold">{bi(lang, "إتمام الطلب بالخادم", "Checkout Order")}</button>
+                <button onClick={checkoutOrder} className="px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold">{bi(lang, "تسجيل طلب معاينة ($0 — Sandbox)", "Submit Preview Order ($0)")}</button>
               </div>
             </div>
           )}
@@ -694,15 +745,15 @@ export function MarketplaceAndCommunityHub({
 
       {subTab === "adoption" && (
         <div className="space-y-4">
-          {shelterBadge && (
-            <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-xs flex items-center justify-between">
-              <span className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4" />
-                {bi(lang, `مأوى تبنٍ موثق (Verified Shelter): ${shelterBadge.entityName} (${shelterBadge.certificateRef})`, `${BADGE_LABELS.verified_shelter.en}: ${shelterBadge.entityName} (${shelterBadge.certificateRef})`)}
-              </span>
-              <span className="text-[11px] text-emerald-600 font-bold">{bi(lang, "التبني مجاني وإنساني وفق الأنظمة", "Humane & free adoption per compliance policy")}</span>
-            </div>
-          )}
+          <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              {shelterBadge && !SAMPLE_PREVIEW_TRUST_IDS.has(shelterBadge.id)
+                ? bi(lang, `مأوى تبنٍ موثق (Verified Shelter): ${shelterBadge.entityName} (${shelterBadge.certificateRef})`, `${BADGE_LABELS.verified_shelter.en}: ${shelterBadge.entityName} (${shelterBadge.certificateRef})`)
+                : bi(lang, "قوائم تبنٍ تجريبية للمعاينة (Sample Shelter Preview) — التبني إنساني مجاني دائماً.", "Sample Shelter Preview Listings — Humane & free adoption compliance always enforced.")}
+            </span>
+            <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">{bi(lang, "التبني مجاني وإنساني وفق الأنظمة", "Humane & free adoption policy")}</span>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {dogs.map((d) => {
               const enDog = SEED_ADOPT_EN[d.id];
@@ -860,70 +911,119 @@ export function MarketplaceAndCommunityHub({
 
       {subTab === "billing" && (
         <div className="space-y-6 text-xs">
-          <div className="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 flex flex-wrap justify-between items-center gap-2">
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 flex flex-wrap justify-between items-center gap-2">
             <span>
-              {bi(lang, "وضع بوابة الفوترة:", "Billing Gateway Mode:")}{" "}
+              {bi(lang, "نموذج الوصول:", "Platform Model:")}{" "}
               <strong className="font-jakarta">{billingMode}</strong> ·{" "}
-              {bi(lang, "باقتك الحالية:", "Current Plan:")}{" "}
-              <strong className="text-amber-600">{subscriptionTier.toUpperCase()}</strong>
+              {bi(lang, "حالة حسابك:", "Access Status:")}{" "}
+              <strong className="text-emerald-700 dark:text-emerald-300">100% FREE FOREVER ({subscriptionTier.toUpperCase()})</strong>
             </span>
             <span className="font-bold text-emerald-700 dark:text-emerald-300">
-              {bi(lang, "أدوات الطوارئ والسمّية والأعراض تبقى مجانية 100% للجميع", "Emergency, Poison & Triage Safety Tools remain 100% Free Forever")}
+              {bi(lang, "جميع أدوات العيادة والتوأم الرقمي والسلالات مجانية بالكامل للجميع", "Every clinical, AI, breed, and passport feature is 100% free forever")}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {billingPlans.map((plan) => {
               const features = lang === "en" && plan.featuresEn?.length ? plan.featuresEn : plan.featuresAr;
               const planTitle = lang === "en" ? plan.nameEn : plan.nameAr;
               return (
-                <div key={plan.id} className={`p-6 rounded-3xl border space-y-4 flex flex-col justify-between ${subscriptionTier === plan.id ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-500" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"}`}>
+                <div key={plan.id} className="p-6 rounded-3xl border bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-500 space-y-4 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <span className="text-[11px] font-black text-amber-600 uppercase">{plan.nameEn}</span>
+                    <span className="text-[11px] font-black text-emerald-700 dark:text-emerald-300 uppercase">FREE ACCESS ($0)</span>
                     <h3 className="text-lg font-black">{planTitle}</h3>
-                    <p className="text-2xl font-black">
-                      ${plan.priceUsd}{" "}
-                      <span className="text-xs text-slate-400 font-normal">
-                        / {bi(lang, "شهر", "month")} ({formatLocalizedPrice(plan.priceUsd * 3.75, country, lang)})
+                    <p className="text-2xl font-black tabular-nums">
+                      $0{" "}
+                      <span className="text-xs text-slate-500 font-normal">
+                        ({bi(lang, "دون بطاقات أو اشتراكات مدفوعة", "No credit card or paid subscription required")})
                       </span>
                     </p>
                     <ul className="space-y-1.5 pt-2 text-slate-600 dark:text-slate-300">
                       {features.map((f, i) => <li key={i}>• {f}</li>)}
                     </ul>
                   </div>
-                  <button
-                    onClick={() => subscribePlan(plan.id)}
-                    className={`w-full py-2.5 rounded-xl font-bold ${subscriptionTier === plan.id ? "bg-emerald-600 text-white" : "bg-slate-900 dark:bg-amber-500 text-white"}`}
-                  >
-                    {subscriptionTier === plan.id
-                      ? bi(lang, "باقتك النشطة حالياً", "Current Active Plan")
-                      : bi(lang, `اختيار باقة ${plan.nameAr}`, `Select ${plan.nameEn}`)}
-                  </button>
+                  <div className="py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-bold text-center">
+                    {bi(lang, "مفعّل مجاناً لكل المستخدمين 100%", "Unlocked Free for All Users (100%)")}
+                  </div>
                 </div>
               );
             })}
+
+            <div className="p-6 rounded-3xl border bg-white dark:bg-slate-900 border-amber-400 dark:border-amber-700 space-y-4">
+              <div className="space-y-1">
+                <span className="text-[11px] font-black text-amber-600 uppercase flex items-center gap-1.5">
+                  <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
+                  {bi(lang, "دعم مجتمعي طوعي اختياري (USDT · Polygon / POL)", "Voluntary Community Support (USDT · Polygon / POL)")}
+                </span>
+                <h3 className="text-lg font-black">{bi(lang, "دعم استمرارية المنصة عبر USDT (Polygon)", "Support Canineverse via USDT (Polygon POL)")}</h3>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {bi(
+                    lang,
+                    "استخدام المنصة مجاني 100% ولا يلزمك أي دفع. إن رغبت بدعم تكاليف الاستضافة المفتوحة طوعياً، أرسل فقط عملة USDT على شبكة Polygon POS (POL) إلى عنوان الإيداع التالي:",
+                    "Canineverse requires zero payment. If you voluntarily wish to support free community hosting, send ONLY USDT on Polygon POS (POL) to the deposit address below:"
+                  )}
+                </p>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-slate-500">Polygon POS (POL · Chain ID 137) · USDT</span>
+                  <button type="button" onClick={copyUsdtWallet} className="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold inline-flex items-center gap-1">
+                    {walletCopied ? <Check className="w-3 h-3" aria-hidden="true" /> : <Copy className="w-3 h-3" aria-hidden="true" />}
+                    {walletCopied ? bi(lang, "تم النسخ", "Copied") : bi(lang, "نسخ العنوان", "Copy Address")}
+                  </button>
+                </div>
+                <code dir="ltr" className="block text-[11px] font-mono break-all font-bold text-slate-900 dark:text-amber-300 select-all">
+                  {usdtAddress}
+                </code>
+                <p className="text-[10px] text-rose-600 dark:text-rose-400 font-bold">
+                  {bi(
+                    lang,
+                    "تحذير الشبكة: أرسل USDT عبر شبكة Polygon (POL) فقط — التحويلات على الشبكات الأخرى قد تضيع، والمساهمات الطوعية المؤكدة على البلوكشين غير قابلة للاسترداد.",
+                    "Network Warning: Send USDT over Polygon (POL) ONLY. Confirmed voluntary on-chain transfers are final and non-refundable."
+                  )}
+                </p>
+              </div>
+
+              <form onSubmit={submitUsdtSupport} className="space-y-2">
+                <label htmlFor="usdt-tx-hash" className="block font-bold text-[11px]">
+                  {bi(lang, "توثيق معرف المعاملة اختيارياً (Polygon TXID):", "Optionally verify & log Polygon TXID:")}
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="usdt-tx-hash"
+                    dir="ltr"
+                    type="text"
+                    required
+                    pattern="^0x[0-9a-fA-F]{64}$"
+                    placeholder="0x..."
+                    value={txHashInput}
+                    onChange={(e) => setTxHashInput(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"
+                  />
+                  <button type="submit" disabled={txSubmitting} className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-amber-500 text-white font-bold shrink-0">
+                    {txSubmitting ? bi(lang, "جارٍ التحقق…", "Checking…") : bi(lang, "تسجيل والتحقق على Polygon", "Verify TXID")}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
 
           {invoices.length > 0 && (
             <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <h4 className="font-black text-sm">{bi(lang, "سجل الفواتير والمرتجعات (Invoices & Refunds)", "Invoices & Refunds History")}</h4>
+              <h4 className="font-black text-sm">{bi(lang, "سجل مساهمات الدعم الطوعي المسجلة (On-Chain Log)", "Logged Voluntary Support Records")}</h4>
               {invoices.map((inv) => (
                 <div key={inv.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <strong className="font-jakarta">{inv.invoiceCode}</strong>
                     <span className="mx-2 text-slate-400">·</span>
-                    <span>{bi(lang, "الباقة", "Plan")}: {inv.planId.toUpperCase()}</span>
+                    <span>{inv.planId.toUpperCase()}</span>
                     <span className="mx-2 text-slate-400">·</span>
                     <span>{inv.localAmount} {inv.currencyCode} (${inv.amountUsd})</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`px-2 py-0.5 rounded font-bold ${inv.status === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}`}>{inv.status}</span>
-                    {inv.status === "paid" && (
-                      <button onClick={() => requestRefund(inv.id)} className="px-3 py-1 rounded-lg border border-rose-300 text-rose-600 font-bold flex items-center gap-1">
-                        <RotateCcw className="w-3 h-3" /> {bi(lang, "استرداد", "Refund")}
-                      </button>
-                    )}
-                  </div>
+                  <span className={`px-2 py-0.5 rounded font-bold ${inv.status === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                    {inv.status === "paid" ? bi(lang, "مؤكدة على السلسلة", "Verified On-Chain") : inv.status}
+                  </span>
                 </div>
               ))}
             </div>

@@ -19,6 +19,11 @@ export const BADGE_LABELS: Record<TrustBadgeType, { ar: string; en: string }> = 
   verified_seller: { ar: "بائع تجاري موثّق", en: "Verified Seller" }
 };
 
+export const SAMPLE_PREVIEW_PROVIDER_IDS = new Set(["prov-1", "prov-2", "prov-3", "prov-4"]);
+export const SAMPLE_PREVIEW_TRUST_IDS = new Set(["tv-vet-salma", "tv-prov-1", "tv-shelter-1", "tv-seller-1"]);
+export const SAMPLE_PREVIEW_PRODUCT_IDS = new Set(["prod-1", "prod-2", "prod-3"]);
+export const SAMPLE_PREVIEW_ADOPT_IDS = new Set(["adopt-1", "adopt-2"]);
+
 export function isTrustBadgeCurrentlyValid(badge: TrustBadgeRecord, now = new Date()): boolean {
   if (badge.status !== "active") return false;
   const exp = new Date(badge.expiresAt);

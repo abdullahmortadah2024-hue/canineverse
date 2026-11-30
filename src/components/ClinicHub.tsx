@@ -5,7 +5,7 @@ import { FlaskConical, Utensils, Syringe, TrendingUp, Siren, ShieldAlert } from 
 import { SYMPTOMS_LIST, FOOD_SAFETY_LIST } from "@/modules/clinical/foods";
 import { bi, COUNTRY_PROFILES, type AppLang, type CountryCode } from "@/modules/i18n/localization";
 
-export function ClinicHub({ lang, user, country = "SA" }: { lang: AppLang; user?: { id: string } | null; country?: CountryCode }) {
+export function ClinicHub({ lang, user, country = "GLOBAL" }: { lang: AppLang; user?: { id: string } | null; country?: CountryCode }) {
   const [subTab, setSubTab] = useState<"toxicity" | "triage" | "nutrition" | "vaccines" | "foods">("toxicity");
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [foodFilter, setFoodFilter] = useState<"all" | "toxic" | "safe" | "caution">("all");

@@ -21,8 +21,9 @@ const EXPLICIT_OFFICIAL_LINKS: Record<string, Array<{ label: string; url: string
     { label: "AKC Canaan Dog", url: "https://www.akc.org/dog-breeds/canaan-dog/" }
   ],
   "anatolian-shepherd": [
-    { label: "FCI Standard #331 (Kangal Shepherd Dog)", url: "https://www.fci.be/en/nomenclature/KANGAL-SHEPHERD-DOG-331.html" },
-    { label: "AKC Anatolian Shepherd", url: "https://www.akc.org/dog-breeds/anatolian-shepherd-dog/" }
+    { label: "FCI Standard #331 (Kangal Shepherd Dog PDF)", url: "https://www.fci.be/Nomenclature/Standards/331g02-en.pdf" },
+    { label: "FCI Kangal Shepherd Dog (#331)", url: "https://www.fci.be/en/nomenclature/KANGAL-SHEPHERD-DOG-331.html" },
+    { label: "AKC Anatolian Shepherd Dog", url: "https://www.akc.org/dog-breeds/anatolian-shepherd-dog/" }
   ],
   "golden-retriever": [
     { label: "FCI Standard #111 (Golden Retriever)", url: "https://www.fci.be/en/nomenclature/GOLDEN-RETRIEVER-111.html" },

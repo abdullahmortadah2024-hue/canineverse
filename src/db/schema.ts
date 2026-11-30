@@ -7,7 +7,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ["user", "provider", "verified_vet", "admin"] }).notNull().default("user"),
   subscriptionTier: text("subscription_tier", { enum: ["free", "plus", "pro"] }).notNull().default("free"),
-  countryCode: text("country_code", { enum: ["YE", "SA", "AE", "EG", "US", "UK"] }).notNull().default("SA"),
+  countryCode: text("country_code", { enum: ["GLOBAL", "YE", "SA", "AE", "EG", "US", "UK"] }).notNull().default("GLOBAL"),
   preferredLang: text("preferred_lang", { enum: ["ar", "en"] }).notNull().default("ar"),
   preferredTheme: text("preferred_theme", { enum: ["light", "dark"] }).notNull().default("light"),
   createdAt: text("created_at").notNull()
@@ -196,7 +196,7 @@ export const invoices = pgTable("invoices", {
   id: text("id").primaryKey(),
   invoiceCode: text("invoice_code").notNull().unique(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  planId: text("plan_id", { enum: ["free", "plus", "pro", "order", "booking"] }).notNull(),
+  planId: text("plan_id", { enum: ["free", "plus", "pro", "support", "order", "booking"] }).notNull(),
   amountUsd: real("amount_usd").notNull(),
   currencyCode: text("currency_code").notNull(),
   localAmount: real("local_amount").notNull(),

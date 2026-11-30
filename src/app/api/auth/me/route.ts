@@ -30,7 +30,7 @@ export async function GET() {
 const PrefsSchema = z.object({
   preferredLang: z.enum(["ar", "en"]).optional(),
   preferredTheme: z.enum(["light", "dark"]).optional(),
-  countryCode: z.enum(["YE", "SA", "AE", "EG", "US", "UK"]).optional()
+  countryCode: z.enum(["GLOBAL", "YE", "SA", "AE", "EG", "US", "UK"]).optional()
 });
 
 export async function PATCH(req: Request) {

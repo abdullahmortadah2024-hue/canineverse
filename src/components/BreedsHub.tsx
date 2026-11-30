@@ -268,6 +268,13 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
               {breeds.map((b) => <option key={b.id} value={b.id}>{bi(lang, b.nameAr, b.nameEn)}</option>)}
             </select>
           </div>
+          <p className="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 leading-relaxed">
+            {bi(
+              lang,
+              "منهجية التقييم (1–10): جميع المؤشرات أدناه (بما فيها تحمل الحر والطاقة والتدريب) تقديرات إرشادية نوعية مستخلصة من طبيعة الفراء والبنية ووظيفة السلالة في معايير FCI/AKC لمقارنة الملاءمة المنزلية، وليست قياساً بيطرياً أو فسيولوجياً مخبرياً.",
+              "Rating Methodology (1–10): Comparative lifestyle scores (energy, trainability, apartment fit, heat tolerance) are editorial estimates inferred from coat type, morphology, and FCI/AKC breed role descriptions — not empirical physiological test scores."
+            )}
+          </p>
           <RadarSvg a={breedA} b={breedB} lang={lang} />
         </div>
       )}
@@ -332,6 +339,13 @@ export function BreedsHub({ lang }: { lang: AppLang }) {
                   {selected.imageLicense || "Wikimedia Commons"} ({selected.imageAttribution || "Contributor"}) ↗
                 </a>
               </div>
+              <p className="text-[10px] text-slate-500 leading-relaxed">
+                {bi(
+                  lang,
+                  "ملاحظة منهجية: درجات الخصائص (من 1 إلى 10) استرشادية مقارنة مستندة لسمات المعيار (الفراء/الوظيفة/الحجم)، ويختلف كل كلب فردياً تبعاً للتنشئة والرعاية والظروف البيئية.",
+                  "Methodology Note: 1–10 trait ratings are comparative editorial estimates inferred from breed standards and coat/role traits; individual dogs vary by lineage, environment, and care."
+                )}
+              </p>
             </div>
           </div>
         </div>
