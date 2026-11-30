@@ -1,6 +1,6 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { pgTable, text, integer, real, boolean } from "drizzle-orm/pg-core";
 
-export const users = sqliteTable("users", {
+export const users = pgTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
@@ -13,7 +13,7 @@ export const users = sqliteTable("users", {
   createdAt: text("created_at").notNull()
 });
 
-export const breeds = sqliteTable("breeds", {
+export const breeds = pgTable("breeds", {
   id: text("id").primaryKey(),
   apiSlug: text("api_slug").notNull(),
   nameAr: text("name_ar").notNull(),
@@ -47,7 +47,7 @@ export const breeds = sqliteTable("breeds", {
   imageUrl: text("image_url").notNull()
 });
 
-export const pets = sqliteTable("pets", {
+export const pets = pgTable("pets", {
   id: text("id").primaryKey(),
   ownerId: text("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   breedId: text("breed_id"),
@@ -60,13 +60,13 @@ export const pets = sqliteTable("pets", {
   avatarUrl: text("avatar_url").notNull(),
   personalityTag: text("personality_tag").notNull().default("المستكشف الودود"),
   qrPublicToken: text("qr_public_token").notNull().unique(),
-  isLost: integer("is_lost", { mode: "boolean" }).notNull().default(false),
+  isLost: boolean("is_lost").notNull().default(false),
   lostLastSeen: text("lost_last_seen"),
   walkMinutesToday: integer("walk_minutes_today").notNull().default(0),
   createdAt: text("created_at").notNull()
 });
 
-export const weightLogs = sqliteTable("weight_logs", {
+export const weightLogs = pgTable("weight_logs", {
   id: text("id").primaryKey(),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
   weightKg: real("weight_kg").notNull(),
@@ -74,7 +74,7 @@ export const weightLogs = sqliteTable("weight_logs", {
   note: text("note")
 });
 
-export const medicalRecords = sqliteTable("medical_records", {
+export const medicalRecords = pgTable("medical_records", {
   id: text("id").primaryKey(),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
   recordType: text("record_type", { enum: ["vaccine", "visit", "medication", "allergy"] }).notNull().default("visit"),
@@ -84,15 +84,15 @@ export const medicalRecords = sqliteTable("medical_records", {
   recordedAt: text("recorded_at").notNull()
 });
 
-export const trainingProgress = sqliteTable("training_progress", {
+export const trainingProgress = pgTable("training_progress", {
   id: text("id").primaryKey(),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
   stepId: text("step_id").notNull(),
-  completed: integer("completed", { mode: "boolean" }).notNull().default(false),
+  completed: boolean("completed").notNull().default(false),
   updatedAt: text("updated_at").notNull()
 });
 
-export const providers = sqliteTable("providers", {
+export const providers = pgTable("providers", {
   id: text("id").primaryKey(),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
   nameAr: text("name_ar").notNull(),
@@ -107,7 +107,7 @@ export const providers = sqliteTable("providers", {
   badgesJson: text("badges_json").notNull()
 });
 
-export const trustVerifications = sqliteTable("trust_verifications", {
+export const trustVerifications = pgTable("trust_verifications", {
   id: text("id").primaryKey(),
   entityId: text("entity_id").notNull(),
   entityName: text("entity_name").notNull(),
@@ -121,7 +121,7 @@ export const trustVerifications = sqliteTable("trust_verifications", {
   status: text("status", { enum: ["active", "expired", "revoked"] }).notNull().default("active")
 });
 
-export const bookings = sqliteTable("bookings", {
+export const bookings = pgTable("bookings", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   providerId: text("provider_id").notNull().references(() => providers.id, { onDelete: "cascade" }),
@@ -134,7 +134,7 @@ export const bookings = sqliteTable("bookings", {
   createdAt: text("created_at").notNull()
 });
 
-export const adoptableDogs = sqliteTable("adoptable_dogs", {
+export const adoptableDogs = pgTable("adoptable_dogs", {
   id: text("id").primaryKey(),
   nameAr: text("name_ar").notNull(),
   breedAr: text("breed_ar").notNull(),
@@ -142,17 +142,17 @@ export const adoptableDogs = sqliteTable("adoptable_dogs", {
   genderAr: text("gender_ar").notNull(),
   size: text("size", { enum: ["small", "medium", "large"] }).notNull(),
   cityAr: text("city_ar").notNull(),
-  vaccinated: integer("vaccinated", { mode: "boolean" }).notNull().default(true),
-  neutered: integer("neutered", { mode: "boolean" }).notNull().default(false),
-  goodWithKids: integer("good_with_kids", { mode: "boolean" }).notNull().default(true),
-  goodWithCats: integer("good_with_cats", { mode: "boolean" }).notNull().default(false),
+  vaccinated: boolean("vaccinated").notNull().default(true),
+  neutered: boolean("neutered").notNull().default(false),
+  goodWithKids: boolean("good_with_kids").notNull().default(true),
+  goodWithCats: boolean("good_with_cats").notNull().default(false),
   storyAr: text("story_ar").notNull(),
   medicalNoteAr: text("medical_note_ar").notNull(),
   imageUrl: text("image_url").notNull(),
   status: text("status", { enum: ["available", "pending", "adopted"] }).notNull().default("available")
 });
 
-export const adoptionApplications = sqliteTable("adoption_applications", {
+export const adoptionApplications = pgTable("adoption_applications", {
   id: text("id").primaryKey(),
   dogId: text("dog_id").notNull().references(() => adoptableDogs.id, { onDelete: "cascade" }),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
@@ -164,7 +164,7 @@ export const adoptionApplications = sqliteTable("adoption_applications", {
   createdAt: text("created_at").notNull()
 });
 
-export const products = sqliteTable("products", {
+export const products = pgTable("products", {
   id: text("id").primaryKey(),
   nameAr: text("name_ar").notNull(),
   nameEn: text("name_en").notNull(),
@@ -178,7 +178,7 @@ export const products = sqliteTable("products", {
   stock: integer("stock").notNull().default(25)
 });
 
-export const orders = sqliteTable("orders", {
+export const orders = pgTable("orders", {
   id: text("id").primaryKey(),
   orderCode: text("order_code").notNull().unique(),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
@@ -192,7 +192,7 @@ export const orders = sqliteTable("orders", {
   createdAt: text("created_at").notNull()
 });
 
-export const invoices = sqliteTable("invoices", {
+export const invoices = pgTable("invoices", {
   id: text("id").primaryKey(),
   invoiceCode: text("invoice_code").notNull().unique(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -205,7 +205,7 @@ export const invoices = sqliteTable("invoices", {
   createdAt: text("created_at").notNull()
 });
 
-export const notifications = sqliteTable("notifications", {
+export const notifications = pgTable("notifications", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   category: text("category", {
@@ -213,11 +213,11 @@ export const notifications = sqliteTable("notifications", {
   }).notNull(),
   titleAr: text("title_ar").notNull(),
   bodyAr: text("body_ar").notNull(),
-  isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
+  isRead: boolean("is_read").notNull().default(false),
   createdAt: text("created_at").notNull()
 });
 
-export const communityPosts = sqliteTable("community_posts", {
+export const communityPosts = pgTable("community_posts", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   authorName: text("author_name").notNull(),
@@ -230,7 +230,7 @@ export const communityPosts = sqliteTable("community_posts", {
   createdAt: text("created_at").notNull()
 });
 
-export const moderationReports = sqliteTable("moderation_reports", {
+export const moderationReports = pgTable("moderation_reports", {
   id: text("id").primaryKey(),
   reporterUserId: text("reporter_user_id").references(() => users.id, { onDelete: "set null" }),
   targetType: text("target_type", { enum: ["post", "provider", "adoption", "review"] }).notNull(),
@@ -243,18 +243,18 @@ export const moderationReports = sqliteTable("moderation_reports", {
   createdAt: text("created_at").notNull()
 });
 
-export const aiEvalLogs = sqliteTable("ai_eval_logs", {
+export const aiEvalLogs = pgTable("ai_eval_logs", {
   id: text("id").primaryKey(),
   feature: text("feature", { enum: ["scanner", "companion", "behavior"] }).notNull(),
   modelVersion: text("model_version").notNull(),
   confidencePct: integer("confidence_pct").notNull(),
-  abstained: integer("abstained", { mode: "boolean" }).notNull().default(false),
+  abstained: boolean("abstained").notNull().default(false),
   latencyMs: integer("latency_ms").notNull(),
   estimatedCostUsd: real("estimated_cost_usd").notNull(),
   createdAt: text("created_at").notNull()
 });
 
-export const championshipEntries = sqliteTable("championship_entries", {
+export const championshipEntries = pgTable("championship_entries", {
   id: text("id").primaryKey(),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -268,7 +268,7 @@ export const championshipEntries = sqliteTable("championship_entries", {
   createdAt: text("created_at").notNull()
 });
 
-export const auditLogs = sqliteTable("audit_logs", {
+export const auditLogs = pgTable("audit_logs", {
   id: text("id").primaryKey(),
   actorUserId: text("actor_user_id"),
   actorRole: text("actor_role").notNull(),
@@ -279,21 +279,19 @@ export const auditLogs = sqliteTable("audit_logs", {
   createdAt: text("created_at").notNull()
 });
 
-// --- Canineverse Intelligence Core (Closed-Loop Evidence Graph & Care Experiments) ---
-
-export const dogBaselineProfiles = sqliteTable("dog_baseline_profiles", {
+export const dogBaselineProfiles = pgTable("dog_baseline_profiles", {
   petId: text("pet_id").primaryKey().references(() => pets.id, { onDelete: "cascade" }),
   baselineWeightKg: real("baseline_weight_kg").notNull(),
   baselineActivityMin: integer("baseline_activity_min").notNull().default(40),
   digestionBaseline: text("digestion_baseline", { enum: ["normal", "sensitive", "variable"] }).notNull().default("normal"),
   socialThresholdMeters: integer("social_threshold_meters").notNull().default(5),
   temperamentNotes: text("temperament_notes"),
-  researchConsent: integer("research_consent", { mode: "boolean" }).notNull().default(false),
+  researchConsent: boolean("research_consent").notNull().default(false),
   researchConsentAt: text("research_consent_at"),
   updatedAt: text("updated_at").notNull()
 });
 
-export const evidenceNodes = sqliteTable("evidence_nodes", {
+export const evidenceNodes = pgTable("evidence_nodes", {
   id: text("id").primaryKey(),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
   domain: text("domain", { enum: ["behavior", "nutrition", "health", "training", "social", "environment"] }).notNull(),
@@ -312,7 +310,7 @@ export const evidenceNodes = sqliteTable("evidence_nodes", {
   createdAt: text("created_at").notNull()
 });
 
-export const evidenceRelations = sqliteTable("evidence_relations", {
+export const evidenceRelations = pgTable("evidence_relations", {
   id: text("id").primaryKey(),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
   fromNodeId: text("from_node_id").notNull().references(() => evidenceNodes.id, { onDelete: "cascade" }),
@@ -322,7 +320,7 @@ export const evidenceRelations = sqliteTable("evidence_relations", {
   createdAt: text("created_at").notNull()
 });
 
-export const careExperiments = sqliteTable("care_experiments", {
+export const careExperiments = pgTable("care_experiments", {
   id: text("id").primaryKey(),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
   ownerUserId: text("owner_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -341,7 +339,7 @@ export const careExperiments = sqliteTable("care_experiments", {
   updatedAt: text("updated_at").notNull()
 });
 
-export const experimentObservations = sqliteTable("experiment_observations", {
+export const experimentObservations = pgTable("experiment_observations", {
   id: text("id").primaryKey(),
   experimentId: text("experiment_id").notNull().references(() => careExperiments.id, { onDelete: "cascade" }),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),
@@ -353,7 +351,7 @@ export const experimentObservations = sqliteTable("experiment_observations", {
   observedAt: text("observed_at").notNull()
 });
 
-export const outcomeAssessments = sqliteTable("outcome_assessments", {
+export const outcomeAssessments = pgTable("outcome_assessments", {
   id: text("id").primaryKey(),
   experimentId: text("experiment_id").notNull().references(() => careExperiments.id, { onDelete: "cascade" }),
   petId: text("pet_id").notNull().references(() => pets.id, { onDelete: "cascade" }),

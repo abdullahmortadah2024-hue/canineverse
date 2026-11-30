@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { count } from "drizzle-orm";
 import { db } from "./index";
 import {
   users,
@@ -24,7 +25,25 @@ import {
 } from "./schema";
 import { INITIAL_BREEDS } from "../modules/breeds/data";
 
+let seededCachePromise: Promise<void> | null = null;
+
 export async function ensureDatabaseSeeded() {
+  if (!seededCachePromise) {
+    seededCachePromise = runSeedOnce().catch((err) => {
+      seededCachePromise = null;
+      throw err;
+    });
+  }
+  return seededCachePromise;
+}
+
+async function runSeedOnce() {
+  const [breedCountRow] = await db.select({ value: count() }).from(breeds);
+  const existingUsersQuick = await db.select({ id: users.id }).from(users).limit(1);
+  if (Number(breedCountRow?.value || 0) >= INITIAL_BREEDS.length && existingUsersQuick.length > 0) {
+    return;
+  }
+
   for (const b of INITIAL_BREEDS) {
     await db
       .insert(breeds)

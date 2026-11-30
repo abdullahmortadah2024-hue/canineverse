@@ -47,7 +47,7 @@ export async function uploadValidatedImage(
     throw new Error(check.error || "Invalid image payload");
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.SUPABASE_DATABASE_URL)?.replace(/\/$/, "");
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const bucket = process.env.SUPABASE_BUCKET || "canineverse-media";
   const ext = check.mimeType === "image/png" ? "png" : check.mimeType === "image/webp" ? "webp" : "jpg";
@@ -85,7 +85,7 @@ export async function uploadValidatedImage(
 }
 
 export function getStorageTargetInfo() {
-  const hasSupabase = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const hasSupabase = Boolean((process.env.SUPABASE_URL || process.env.SUPABASE_DATABASE_URL) && process.env.SUPABASE_SERVICE_ROLE_KEY);
   const s3Bucket = process.env.S3_BUCKET_NAME;
   return {
     mode: hasSupabase ? "supabase_free_storage" : s3Bucket ? "s3_r2_configured" : "local_validated_fallback",
